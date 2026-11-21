@@ -161,7 +161,6 @@ export function CaseCard({
           {STRATEGY_MINI.map((s, i) => (
             <div key={s.label} className="flex shrink-0 items-center gap-1.5">
               {i > 0 && <span className="text-border">›</span>}
-              <span className="text-sm">{s.emoji}</span>
               <div>
                 <p className="text-[10px] font-semibold text-text-primary">{s.label}</p>
                 <p className="text-[9px] text-text-secondary">{s.stocks}</p>
