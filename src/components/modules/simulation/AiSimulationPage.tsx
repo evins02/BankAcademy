@@ -1,5 +1,6 @@
 "use client";
 
+import type { Lang } from "@/lib/i18n";
 import { useLanguage } from "@/context/LanguageContext";
 import { useState, useCallback } from "react";
 import { AiBriefingScreen } from "./AiBriefingScreen";
@@ -47,8 +48,24 @@ const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
-function pickOpening(difficulty: Difficulty, french: boolean) {
-  const lines = (french ? FRENCH_OPENINGS : OPENINGS)[difficulty];
+const ITALIAN_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Buongiorno! Mi hanno indirizzato qui. Vorrei aprire un conto.",
+    "Buongiorno! Vorrei aprire un conto privato. Può aiutarmi?",
+  ],
+  fortgeschritten: [
+    "Buongiorno. Vorrei aprire un conto. Possiamo fare in fretta?",
+    "Buongiorno, mi hanno indirizzato a lei. Ho urgente bisogno di un conto.",
+    "Buongiorno. Spero che non ci voglia molto, ho poco tempo.",
+  ],
+  challenge: [
+    "Buongiorno. Mi serve un conto: lo stipendio arriva la settimana prossima e le recensioni online della sua banca non sono ottime. Mi convinca.",
+    "Buongiorno. Mi sono informato presso tre banche. Cosa distingue la sua banca dalle altre? Mi serve un conto in fretta.",
+  ],
+};
+
+function pickOpening(difficulty: Difficulty, lang: Lang) {
+  const lines = (lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS)[difficulty];
   return lines[Math.floor(Math.random() * lines.length)];
 }
 
@@ -81,7 +98,7 @@ export function AiSimulationPage() {
   const [finalFeedback, setFinalFeedback] = useState<FinalFeedback | null>(null);
 
   const handleStart = useCallback((selectedDifficulty: Difficulty) => {
-    const opening = pickOpening(selectedDifficulty, lang === "fr");
+    const opening = pickOpening(selectedDifficulty, lang);
     const initial: ConversationMessage = {
       role: "thomas",
       content: opening,

@@ -63,6 +63,21 @@ const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
+const ITALIAN_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Buongiorno. Ho un appuntamento per la mia ipoteca. Vorrei valutare un cambio di banca.",
+    "Buongiorno. Una collega mi ha detto che offrite buone condizioni. Vorrei saperne di più.",
+  ],
+  fortgeschritten: [
+    "Buongiorno. La mia ipoteca a tasso fisso presso PostFinance scade tra otto mesi. Vorrei confrontare le offerte e avere cifre precise.",
+    "Buongiorno. Con PostFinance pagavo il 2,8%. Che cosa può offrirmi? Sto consultando diverse banche.",
+  ],
+  challenge: [
+    "Buongiorno. Sarò breve: Raiffeisen mi offre il 2,1% per dieci anni. Può offrirmi di meglio? Quanto costerebbe il cambio in totale?",
+    "Buongiorno. Mi restano otto mesi su un’ipoteca di 650 000 CHF. Raiffeisen offre un tasso fisso del 2,1% per dieci anni. Qual è la sua offerta migliore e quali costi devo prevedere?",
+  ],
+};
+
 export default function HypothekAbloesung() {
   const { lang, t } = useLanguage();
   return (
@@ -79,7 +94,7 @@ export default function HypothekAbloesung() {
       />
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-hypothek"
-        openings={lang === "fr" ? FRENCH_OPENINGS : OPENINGS}
+        openings={lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}
       />

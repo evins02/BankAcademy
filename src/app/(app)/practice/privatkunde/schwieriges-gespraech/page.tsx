@@ -65,6 +65,22 @@ const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
+const ITALIAN_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Buongiorno. Sono un po’ in anticipo, spero che non sia un problema. Tenevo a non perdere il nostro colloquio annuale.",
+    "Buongiorno. Mi fa piacere che oggi abbiamo tempo per parlarne. Ho alcune domande sul mio portafoglio.",
+  ],
+  fortgeschritten: [
+    "Buongiorno. A dire il vero, non sono del tutto soddisfatto dell’ultimo anno. La performance mi ha sorpreso in negativo.",
+    "Buongiorno. Guardando i numeri, non capisco questo risultato alla luce dell’andamento del mercato. Può spiegarmelo?",
+    "Buongiorno. Prima di cominciare, ho parlato con un conoscente che si serve di un’altra banca e ha ottenuto risultati molto diversi.",
+  ],
+  challenge: [
+    "Buongiorno. Vado dritto al punto: meno due per cento l’anno scorso. Un conoscente ha guadagnato il sei per cento alla ZKB. Mi aspetto una spiegazione convincente.",
+    "Buongiorno. Meno due per cento su un portafoglio di 280 000 CHF significa una perdita di 5 600 CHF. Che cosa è successo?",
+  ],
+};
+
 export default function JahresgespraechAnlagePage() {
   const { lang, t } = useLanguage();
   return (
@@ -81,7 +97,7 @@ export default function JahresgespraechAnlagePage() {
       />
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-chat"
-        openings={lang === "fr" ? FRENCH_OPENINGS : OPENINGS}
+        openings={lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}
       />
