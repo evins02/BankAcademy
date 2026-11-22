@@ -40,7 +40,7 @@ export function NoteModal({ scenarioId, moduleId, moduleName, onClose }: NoteMod
     >
       <div className="w-full max-w-md animate-scale-in rounded-2xl border border-border bg-surface p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-semibold text-text-primary">📝 {t.scenarioChrome.noteLabel}</h3>
+          <h3 className="font-semibold text-text-primary">{t.scenarioChrome.noteLabel}</h3>
           <button onClick={onClose} className="rounded-lg p-1 text-text-secondary hover:bg-gray-100 hover:text-text-primary">
             <X size={16} />
           </button>

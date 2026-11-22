@@ -170,7 +170,7 @@ export function Header({ title, subtitle }: HeaderProps) {
             href="/statistiken"
             className="hidden items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-600 transition-opacity hover:opacity-80 sm:flex"
           >
-            🔥 {streak}
+            {streak} {t.dashboard.streakDays}
           </Link>
         )}
 
@@ -178,7 +178,7 @@ export function Header({ title, subtitle }: HeaderProps) {
         {xp > 0 && (
           <Link href="/statistiken" className="hidden flex-col items-end hover:opacity-80 sm:flex">
             <div className="flex items-center gap-1 text-xs font-semibold text-primary">
-              ⚡ {xp} XP
+              {xp} XP
               <span className="font-normal text-text-secondary">· {t.xpRanks[xpLevelTitle] ?? xpLevelTitle}</span>
             </div>
             <div className="mt-0.5 h-1 w-20 overflow-hidden rounded-full bg-gray-200">

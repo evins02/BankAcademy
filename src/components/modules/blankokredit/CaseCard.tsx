@@ -54,7 +54,7 @@ export function CaseCard({
             aria-label="Notiz öffnen"
           >
             <StickyNote size={11} />
-            {hasNote ? "Notiz" : "📝"}
+            {hasNote && "Notiz"}
           </button>
           <span className="text-xs text-text-secondary">
             Fall {caseIndex + 1} von {total}

@@ -56,7 +56,7 @@ export function ScenarioCard({
             aria-label={t.activeRecall.noteOpen}
           >
             <StickyNote size={11} />
-            {hasNote ? t.scenarioChrome.noteLabel : "📝"}
+            {hasNote && t.scenarioChrome.noteLabel}
           </button>
           <span className="text-xs text-text-secondary">
             {t.scenarioChrome.scenarioCounter.replace("{n}", String(scenarioIndex + 1)).replace("{total}", String(total))}

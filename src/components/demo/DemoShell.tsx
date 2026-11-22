@@ -204,7 +204,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = "0.88"; }}
           onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
         >
-          💬 {t.demo.feedbackBtn}
+          {t.demo.feedbackBtn}
         </button>
       )}
     </>

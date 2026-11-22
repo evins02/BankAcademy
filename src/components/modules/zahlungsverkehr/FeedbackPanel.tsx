@@ -75,7 +75,9 @@ export function FeedbackPanel({
               isCorrect ? "bg-primary-light" : "bg-red-50"
             )}
           >
-            <span className="text-4xl">{isCorrect ? "✅" : "❌"}</span>
+            {isCorrect
+              ? <CheckCircle2 size={28} className="text-primary" aria-hidden="true" />
+              : <XCircle size={28} className="text-red-700" aria-hidden="true" />}
             <p className={cn("text-xl font-bold", isCorrect ? "text-primary" : "text-red-700")}>
               {isCorrect ? "Richtig!" : "Leider falsch"}
             </p>

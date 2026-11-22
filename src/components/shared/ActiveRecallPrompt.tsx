@@ -171,7 +171,7 @@ export function ActiveRecallPrompt({ feedback, promptText, question, caseBriefin
                 <div className="space-y-2">
                   {hasContent(aiResult.richtig) && (
                     <div className="flex gap-2 text-sm">
-                      <span className="shrink-0">✅</span>
+                      <CheckCircle2 size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <p className="text-text-primary">
                         <span className="font-medium">{copy.strengths}{" "}</span>
                         {aiResult.richtig}
@@ -180,7 +180,7 @@ export function ActiveRecallPrompt({ feedback, promptText, question, caseBriefin
                   )}
                   {aiResult.verdict !== "RICHTIG" && (
                     <div className="flex gap-2 text-sm">
-                      <span className="shrink-0">⚠️</span>
+                      <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                       <p className="text-text-primary">
                         <span className="font-medium">{copy.missing}{" "}</span>
                         {aiResult.fehlt}
@@ -188,7 +188,6 @@ export function ActiveRecallPrompt({ feedback, promptText, question, caseBriefin
                     </div>
                   )}
                   <div className="flex gap-2 text-sm">
-                    <span className="shrink-0">💡</span>
                     <p className="text-text-primary">
                       <span className="font-medium">{copy.ideal}{" "}</span>
                       {aiResult.ideal}
