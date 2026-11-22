@@ -1149,6 +1149,8 @@ export const it: typeof de = {
     "Banking Pro": "Specialista bancario",
   } as Record<string, string>,
   activeRecall: {
+    addNote: "Aggiungi una nota",
+    editNote: "Modifica la nota",
     deepDive: "Approfondimento",
     whyCorrect: "Spiega con parole tue perché questa risposta è corretta:",
     justification: "La tua motivazione",

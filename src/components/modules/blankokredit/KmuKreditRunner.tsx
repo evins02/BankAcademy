@@ -207,6 +207,7 @@ export function KmuKreditRunner() {
             selectedOption={selectedOption}
             onSelect={setSelectedOption}
             onSubmit={handleSubmit}
+            noteScenarioId={`kmu-kredit-${currentCase.id}`}
             onOpenNote={() => setNoteOpen(true)}
           />
         </>

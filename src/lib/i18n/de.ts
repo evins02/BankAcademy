@@ -1146,6 +1146,8 @@ export const de = {
     "Banking Pro": "Banking Pro",
   } as Record<string, string>,
   activeRecall: {
+    addNote: "Notiz hinzufügen",
+    editNote: "Notiz bearbeiten",
     deepDive: "Vertiefung",
     whyCorrect: "Begründe in deinen eigenen Worten, warum diese Antwort richtig ist:",
     justification: "Deine Begründung",

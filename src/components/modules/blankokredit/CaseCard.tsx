@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { StickyNote } from "lucide-react";
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { BK_LEVELS, type BlankokreditCase, type OptionKey } from "@/lib/blankokredit";
-import { getNotes } from "@/lib/notesData";
 
 interface CaseCardProps {
   bkCase: BlankokreditCase;
@@ -15,6 +13,7 @@ interface CaseCardProps {
   selectedOption: OptionKey | null;
   onSelect: (key: OptionKey) => void;
   onSubmit: () => void;
+  noteScenarioId: string;
   onOpenNote: () => void;
 }
 
@@ -25,37 +24,19 @@ export function CaseCard({
   selectedOption,
   onSelect,
   onSubmit,
+  noteScenarioId,
   onOpenNote,
 }: CaseCardProps) {
-  const [hasNote, setHasNote] = useState(false);
   const levelConfig = BK_LEVELS.find((l) => l.level === bkCase.level)!
-
-  useEffect(() => {
-    const notes = getNotes();
-    setHasNote(!!notes[`blankokredit-${bkCase.id}`]?.content?.trim());
-  }, [bkCase.id]);
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
             Level {bkCase.level} – {levelConfig.label}
           </Badge>
-          <button
-            onClick={onOpenNote}
-            className={cn(
-              "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-              hasNote
-                ? "border-amber-300 bg-amber-50 text-amber-700"
-                : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-            )}
-            title="Notiz zu diesem Fall"
-            aria-label="Notiz öffnen"
-          >
-            <StickyNote size={11} />
-            {hasNote && "Notiz"}
-          </button>
+          <ScenarioNoteButton scenarioId={noteScenarioId} onClick={onOpenNote} />
           <span className="text-xs text-text-secondary">
             Fall {caseIndex + 1} von {total}
           </span>

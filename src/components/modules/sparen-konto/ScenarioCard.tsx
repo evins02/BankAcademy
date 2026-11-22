@@ -1,13 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/context/LanguageContext";
-import { useEffect, useState } from "react";
-import { StickyNote } from "lucide-react";
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SK_LEVELS, type SkScenario, type OptionKey } from "@/lib/sparen-konto";
-import { getNotes } from "@/lib/notesData";
 
 interface ScenarioCardProps {
   scenario: SkScenario;
@@ -30,34 +28,15 @@ export function ScenarioCard({
 }: ScenarioCardProps) {
   const { t } = useLanguage();
   const levelConfig = SK_LEVELS.find((l) => l.level === scenario.level)!;
-  const [hasNote, setHasNote] = useState(false);
-
-  useEffect(() => {
-    const notes = getNotes();
-    setHasNote(!!notes[`sparen-konto-${scenario.id}`]?.content?.trim());
-  }, [scenario.id]);
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
             {t.dashboard.levels[scenario.level]}
           </Badge>
-          <button
-            onClick={onOpenNote}
-            className={cn(
-              "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-              hasNote
-                ? "border-amber-300 bg-amber-50 text-amber-700"
-                : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-            )}
-            title={t.activeRecall.noteTitle}
-            aria-label={t.activeRecall.noteOpen}
-          >
-            <StickyNote size={11} />
-            {hasNote && t.scenarioChrome.noteLabel}
-          </button>
+          <ScenarioNoteButton scenarioId={`sparen-konto-${scenario.id}`} onClick={onOpenNote} />
           <span className="text-xs text-text-secondary">
             {t.scenarioChrome.scenarioCounter.replace("{n}", String(scenarioIndex + 1)).replace("{total}", String(total))}
           </span>

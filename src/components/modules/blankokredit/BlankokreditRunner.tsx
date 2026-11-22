@@ -202,6 +202,7 @@ export function BlankokreditRunner() {
               selectedOption={selectedOption}
               onSelect={setSelectedOption}
               onSubmit={handleSubmit}
+              noteScenarioId={`blankokredit-${currentCase.id}`}
               onOpenNote={() => setNoteOpen(true)}
             />
           </>
