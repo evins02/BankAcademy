@@ -49,8 +49,24 @@ const OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
+const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Bonjour. Je suis un peu en avance, j’espère que cela ne vous dérange pas. Je tenais à être à l’heure pour notre entretien annuel.",
+    "Bonjour. Je suis heureux que nous prenions le temps de nous voir aujourd’hui. J’ai quelques questions sur mon portefeuille.",
+  ],
+  fortgeschritten: [
+    "Bonjour. Pour être honnête, je ne suis pas tout à fait satisfait de l’année dernière. La performance m’a surpris, et pas en bien.",
+    "Bonjour. En regardant les chiffres, je ne comprends pas ce résultat au vu de la situation du marché. Pouvez-vous me l’expliquer ?",
+    "Bonjour. Avant de commencer, j’ai parlé à une connaissance qui est dans une autre banque. Ses chiffres étaient très différents.",
+  ],
+  challenge: [
+    "Bonjour. J’en viens au fait : moins deux pour cent l’an dernier. Une connaissance a gagné six pour cent à la ZKB. J’attends des explications convaincantes.",
+    "Bonjour. Moins deux pour cent sur un portefeuille de 280 000 CHF, c’est une perte de 5 600 CHF. Que s’est-il passé ?",
+  ],
+};
+
 export default function JahresgespraechAnlagePage() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <>
       <Header title={`${t.navSections["Anlageberatung"]} – ${t.navItems["Jahresgespräch"]}`} subtitle="Markus Steiner · Performance-Review" />
@@ -65,7 +81,7 @@ export default function JahresgespraechAnlagePage() {
       />
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-chat"
-        openings={OPENINGS}
+        openings={lang === "fr" ? FRENCH_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}
       />

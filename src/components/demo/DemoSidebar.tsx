@@ -58,7 +58,7 @@ function hasUnlockedChild(item: NavItem): boolean {
   return item.sections.some((s) => s.items.some((sub) => isUnlocked(sub.href)));
 }
 
-export function DemoSidebar({ onLock, onClose }: { onLock: () => void; onClose?: () => void }) {
+export function DemoSidebar({ onClose }: { onLock: () => void; onClose?: () => void }) {
   const pathname = usePathname();
   const { t } = useLanguage();
   const [openItems, setOpenItems] = useState<Set<string>>(() => {

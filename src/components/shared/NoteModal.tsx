@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { useState, useEffect } from "react";
 import { X, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ interface NoteModalProps {
 }
 
 export function NoteModal({ scenarioId, moduleId, moduleName, onClose }: NoteModalProps) {
+  const { t } = useLanguage();
   const [content, setContent] = useState("");
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function NoteModal({ scenarioId, moduleId, moduleName, onClose }: NoteMod
     >
       <div className="w-full max-w-md animate-scale-in rounded-2xl border border-border bg-surface p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h3 className="font-semibold text-text-primary">📝 Notiz</h3>
+          <h3 className="font-semibold text-text-primary">📝 {t.scenarioChrome.noteLabel}</h3>
           <button onClick={onClose} className="rounded-lg p-1 text-text-secondary hover:bg-gray-100 hover:text-text-primary">
             <X size={16} />
           </button>
@@ -47,20 +49,20 @@ export function NoteModal({ scenarioId, moduleId, moduleName, onClose }: NoteMod
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Schreibe dir eine Notiz zu diesem Szenario…"
+          placeholder={t.activeRecall.notePlaceholder}
           className="w-full resize-none rounded-xl border border-border bg-background p-3 text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
           rows={5}
           autoFocus
         />
 
         <div className="mt-4 flex items-center gap-2">
-          <Button onClick={handleSave} className="flex-1">Speichern</Button>
-          <Button variant="secondary" onClick={onClose}>Abbrechen</Button>
+          <Button onClick={handleSave} className="flex-1">{t.activeRecall.save}</Button>
+          <Button variant="secondary" onClick={onClose}>{t.activeRecall.cancel}</Button>
           {content && (
             <button
               onClick={handleDelete}
               className="rounded-lg p-2 text-text-secondary hover:bg-red-50 hover:text-red-600"
-              title="Notiz löschen"
+              title={t.activeRecall.noteDelete}
             >
               <Trash2 size={15} />
             </button>

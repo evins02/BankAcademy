@@ -17,10 +17,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { moduleKey, level, weakConcepts } = (await req.json()) as {
+  const { moduleKey, level } = (await req.json()) as {
     moduleKey: string;
     level: LevelNum;
-    weakConcepts?: string[];
   };
 
   if (!moduleKey || !level) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { CheckCircle2, XCircle, ChevronRight, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,8 @@ interface LevelCompleteProps {
 }
 
 export function LevelComplete({ level, results, onNext, onRetry }: LevelCompleteProps) {
+  const { t } = useLanguage();
+  const copy = t.sparenKontoResults;
   const levelConfig = SK_LEVELS.find((l) => l.level === level)!;
   const score = results.filter((r) => r.correct).length;
   const total = levelConfig.scenarios.length;
@@ -30,9 +33,9 @@ export function LevelComplete({ level, results, onNext, onRetry }: LevelComplete
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
         <div className="mb-6 flex items-center gap-3">
           <Badge variant={levelConfig.badgeVariant}>
-            Level {level} – {levelConfig.label}
+            {t.dashboard.levels[level]}
           </Badge>
-          <span className="text-xs text-text-secondary">Abgeschlossen</span>
+          <span className="text-xs text-text-secondary">{copy.finished}</span>
         </div>
 
         <div
@@ -56,10 +59,10 @@ export function LevelComplete({ level, results, onNext, onRetry }: LevelComplete
             )}
           >
             {score === total
-              ? "Perfekt – alle richtig!"
+              ? copy.perfect
               : score >= 2
-                ? "Gut gemacht"
-                : "Noch etwas üben"}
+                ? copy.wellDone
+                : copy.keepPractising}
           </p>
         </div>
 
@@ -81,10 +84,10 @@ export function LevelComplete({ level, results, onNext, onRetry }: LevelComplete
                 ) : (
                   <XCircle size={16} className="shrink-0 text-red-500" />
                 )}
-                <span className="flex-1 text-text-primary">Szenario {scenario.id}</span>
+                <span className="flex-1 text-text-primary">{t.scenarioChrome.scenarioCounter.replace("{n}", String(i + 1)).replace("{total}", String(total))}</span>
                 {!result?.correct && (
                   <span className="text-xs text-text-secondary">
-                    Richtig: {"correct" in scenario ? scenario.correct : scenario.answer}
+                    {t.scenarioChrome.correctLabel}: {"correct" in scenario ? scenario.correct : scenario.answer}
                   </span>
                 )}
               </div>
@@ -95,20 +98,20 @@ export function LevelComplete({ level, results, onNext, onRetry }: LevelComplete
         <div className="flex flex-col gap-3">
           {isLastLevel ? (
             <div className="rounded-DEFAULT border border-primary/20 bg-primary-light p-4 text-center">
-              <p className="font-semibold text-primary">Alle Level abgeschlossen!</p>
+              <p className="font-semibold text-primary">{copy.allFinished}</p>
               <p className="mt-1 text-xs text-text-secondary">
-                Du hast das Sparen & Konto Modul abgeschlossen.
+                {copy.moduleFinished}
               </p>
             </div>
           ) : (
             <Button onClick={onNext} className="w-full">
-              Nächstes Level freischalten
+              {copy.unlockNext}
               <ChevronRight size={14} />
             </Button>
           )}
           <Button variant="secondary" onClick={onRetry} className="w-full">
             <RefreshCw size={14} />
-            Nochmals versuchen
+            {copy.retry}
           </Button>
         </div>
       </div>

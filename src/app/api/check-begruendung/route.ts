@@ -1,3 +1,4 @@
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { isMitarbeiter } from "@/lib/getUserRole";
@@ -12,13 +13,13 @@ const client = new Anthropic();
 export async function POST(req: NextRequest) {
   const unauth = await requireAuth(req);
   if (unauth) return unauth;
-  const { explanation, studentText } = await req.json();
+  const { explanation, studentText, lang } = await req.json();
 
   if (!studentText?.trim() || studentText.trim().length < 5) {
     return NextResponse.json({
       urteil: "FALSCH",
-      feedback: "Schreib etwas mehr – eine kurze Begründung hilft dir besser zu verstehen.",
-      verbesserung: "Versuche in 1–2 Sätzen zu erklären, warum die Antwort korrekt ist.",
+      feedback: (lang === "fr" ? "Développe un peu ta réponse. Une courte justification t’aidera à mieux comprendre." : "Schreib etwas mehr – eine kurze Begründung hilft dir besser zu verstehen."),
+      verbesserung: (lang === "fr" ? "Essaie d’expliquer en une ou deux phrases pourquoi la réponse est correcte." : "Versuche in 1–2 Sätzen zu erklären, warum die Antwort korrekt ist."),
     });
   }
 
@@ -47,7 +48,7 @@ Urteils-Regeln:
 - TEILWEISE: Ansatz stimmt, aber wichtige Punkte fehlen
 - FALSCH: Begründung ist inhaltlich falsch oder themenfremnd
 - Sei direkt und konstruktiv – kein langer Text
-- Deutsch, Schweizer Schreibweise`,
+${generatedTextInstruction(lang) || "- Deutsch, Schweizer Schreibweise"}`,
         },
       ],
     });
@@ -68,13 +69,13 @@ Urteils-Regeln:
 
     return NextResponse.json({
       urteil: "TEILWEISE" as const,
-      feedback: raw || "Ansatz erkannt – die Begründung könnte noch präziser sein.",
+      feedback: raw || (lang === "fr" ? "Ton raisonnement est compréhensible. La justification pourrait être plus précise." : "Ansatz erkannt – die Begründung könnte noch präziser sein."),
       verbesserung: null,
     });
   } catch {
     return NextResponse.json({
       urteil: "TEILWEISE" as const,
-      feedback: "Begründung gespeichert – KI-Bewertung momentan nicht verfügbar.",
+      feedback: (lang === "fr" ? "Justification enregistrée. L’évaluation par IA est momentanément indisponible." : "Begründung gespeichert – KI-Bewertung momentan nicht verfügbar."),
       verbesserung: null,
     });
   }

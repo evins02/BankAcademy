@@ -42,8 +42,6 @@ export function SubRunner({
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [sessionResults, setSessionResults] = useState<CaseResult[]>([]);
-  const [levelStartTime, setLevelStartTime] = useState(Date.now());
-  const [levelElapsed, setLevelElapsed] = useState<number | undefined>(undefined);
   const [moduleAccuracy, setModuleAccuracy] = useState<number | undefined>(undefined);
   const [softFeedbackMessage, setSoftFeedbackMessage] = useState("");
 
@@ -62,7 +60,6 @@ export function SubRunner({
   }, []);
 
   const handleLernblockDone = useCallback(() => {
-    setLevelStartTime(Date.now());
     setView("playing");
   }, []);
 
@@ -92,8 +89,6 @@ export function SubRunner({
 
     if (isLastCase) {
       const score = newResults.filter((r) => r.correct).length;
-      const elapsed = Math.round((Date.now() - levelStartTime) / 1000);
-      setLevelElapsed(elapsed);
       setCompletedLevels((prev) => {
         const next = new Set(prev);
         next.add(activeLevel);
@@ -107,13 +102,12 @@ export function SubRunner({
       setSoftFeedbackMessage("");
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, levelStartTime]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);
     setSelectedOption(null);
     setSessionResults([]);
-    setLevelElapsed(undefined);
     setSoftFeedbackMessage("");
     setView("lernblock");
   }, []);
@@ -124,7 +118,6 @@ export function SubRunner({
       setCaseIndex(0);
       setSelectedOption(null);
       setSessionResults([]);
-      setLevelElapsed(undefined);
       setView("lernblock");
     } else {
       const allScores = { ...levelScores };

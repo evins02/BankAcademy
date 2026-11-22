@@ -143,7 +143,7 @@ export function FondsRunner() {
       setSelectedOption(null);
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime, localizedFondsLevels]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);
@@ -173,7 +173,7 @@ export function FondsRunner() {
       trackModuleComplete("privatkunde-fonds");
       setView("module-complete");
     }
-  }, [activeLevel, levelScores]);
+  }, [activeLevel, levelScores, localizedFondsLevels]);
 
   const timerEnabled = typeof window !== "undefined" ? getSettings().timerEnabled : true;
 

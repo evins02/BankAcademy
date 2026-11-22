@@ -48,8 +48,23 @@ const OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
+const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Bonjour. J’ai rendez-vous au sujet de mon hypothèque. J’aimerais examiner la possibilité de changer de banque.",
+    "Bonjour. Une collègue m’a dit que vous proposiez de bonnes conditions. J’aimerais en savoir plus.",
+  ],
+  fortgeschritten: [
+    "Bonjour. Mon hypothèque à taux fixe chez PostFinance arrive à échéance dans huit mois. J’aimerais comparer les offres et obtenir des chiffres précis.",
+    "Bonjour. Mon taux chez PostFinance était de 2,8 %. Que pouvez-vous me proposer ? Je consulte plusieurs banques en ce moment.",
+  ],
+  challenge: [
+    "Bonjour. Je serai brève : Raiffeisen me propose 2,1 % sur dix ans. Pouvez-vous faire mieux ? Et combien me coûterait le changement au total ?",
+    "Bonjour. Il me reste huit mois sur mon hypothèque de 650 000 CHF. Raiffeisen me propose un taux fixe de 2,1 % sur dix ans. Quelle est votre meilleure offre et quels frais dois-je prévoir ?",
+  ],
+};
+
 export default function HypothekAbloesung() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <>
       <Header title={`${t.navItems["Hypotheken"]} – ${t.navItems["Ablösung Fremdbank"]}`} subtitle="Sandra Meyer · Bankwechsel / Offertvergleich" />
@@ -64,7 +79,7 @@ export default function HypothekAbloesung() {
       />
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-hypothek"
-        openings={OPENINGS}
+        openings={lang === "fr" ? FRENCH_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}
       />

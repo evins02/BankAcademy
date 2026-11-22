@@ -56,7 +56,10 @@ export function ZahlungsverkehrRunner() {
 
   const { open: openGlossar } = useGlossar();
 
-  const localizedLevels = localizeCaseLevels(ZV_LEVELS, lang, ZV_TRANSLATIONS);
+  const localizedLevels = useMemo(
+    () => localizeCaseLevels(ZV_LEVELS, lang, ZV_TRANSLATIONS),
+    [lang]
+  );
   const levelConfig = localizedLevels.find((l) => l.level === activeLevel)!
   const activeCases = useMemo(
     () => resolveSessionCases("banking-operations-zahlungsverkehr", activeLevel, levelConfig.cases),
@@ -161,7 +164,7 @@ export function ZahlungsverkehrRunner() {
       setOffeneFrageAnswer("");
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime, lückentextAnswer, offeneFrageAnswer]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime, lückentextAnswer, localizedLevels]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);

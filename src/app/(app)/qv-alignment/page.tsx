@@ -98,8 +98,8 @@ export default function FachthemenPage() {
 
       {/* Fachthemen nach Abteilung */}
       {abteilungen.map(({ label, bereich }) => {
-        const module = MODULES_WITH_HK.filter((m) => m.bereich === bereich);
-        const themaIds = new Set(module.map((m) => m.bankThemaId).filter(Boolean));
+        const departmentModules = MODULES_WITH_HK.filter((m) => m.bereich === bereich);
+        const themaIds = new Set(departmentModules.map((m) => m.bankThemaId).filter(Boolean));
         const themen = BANK_THEMEN.filter((t) => themaIds.has(t.id));
         if (themen.length === 0) return null;
 

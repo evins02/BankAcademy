@@ -20,8 +20,8 @@ export default function Vorsorge3aPage() {
       />
       <div className="flex flex-1 items-center justify-center p-12 text-center">
         <div>
-          <p className="text-2xl font-bold text-text-primary mb-2">Bald verfügbar</p>
-          <p className="text-text-secondary text-sm">Szenario: Kunde fragt nach optimaler 3a-Lösung zwischen Konto und Fonds.</p>
+          <p className="text-2xl font-bold text-text-primary mb-2">{t.navItems["Bald verfügbar"]}</p>
+          <p className="text-text-secondary text-sm">{t.practicePlaceholder.pillar3a}</p>
         </div>
       </div>
     </>

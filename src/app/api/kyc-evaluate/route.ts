@@ -1,3 +1,4 @@
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import type { KycFormData } from "@/components/modules/kyc-form/kyc-form-types";
@@ -12,7 +13,7 @@ export const maxDuration = 30;
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-function buildSystemPrompt(): string {
+function buildSystemPrompt(lang: unknown): string {
   const today = new Date().toLocaleDateString("de-CH", {
     day: "2-digit",
     month: "2-digit",
@@ -63,16 +64,17 @@ Antworte NUR als gültiges JSON (kein Markdown):
   "feedback": "3-4 Sätze Ausbildner-Feedback auf Deutsch"
 }
 
-BESTANDEN nur wenn conversationScore = ${KYC_PFLICHTFRAGEN.length} UND formScore = 8.`;
+BESTANDEN nur wenn conversationScore = ${KYC_PFLICHTFRAGEN.length} UND formScore = 8.${generatedTextInstruction(lang)}`;
 }
 
 export async function POST(req: Request) {
   const unauth = await requireAuth(req);
   if (unauth) return unauth;
   try {
-    const { messages, formData } = (await req.json()) as {
+    const { messages, formData, lang } = (await req.json()) as {
       messages: Message[];
       formData: KycFormData;
+      lang?: string;
     };
 
     const transcript = messages
@@ -82,7 +84,7 @@ export async function POST(req: Request) {
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 2500,
-      system: buildSystemPrompt(),
+      system: buildSystemPrompt(lang),
       messages: [
         {
           role: "user",

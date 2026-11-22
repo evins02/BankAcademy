@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { useState, useCallback } from "react";
 import { PracticeBriefingScreen, type BriefingCustomer, type DifficultyOption } from "./PracticeBriefingScreen";
 import { AiVideoCallUI } from "./AiVideoCallUI";
@@ -34,6 +35,7 @@ function calcScores(messages: ConversationMessage[]): AiScores {
 }
 
 export function PracticeSimulationPage({ apiEndpoint, openings, customer, difficulties }: PracticeSimulationPageProps) {
+  const { lang } = useLanguage();
   const [view, setView] = useState<View>("briefing");
   const [difficulty, setDifficulty] = useState<Difficulty>("fortgeschritten");
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -80,7 +82,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
         const res = await fetch(apiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next, difficulty }),
+          body: JSON.stringify({ messages: next, difficulty, lang }),
         });
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -136,7 +138,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
         setIsLoading(false);
       }
     },
-    [isLoading, messages, difficulty, apiEndpoint]
+    [isLoading, messages, difficulty, lang, apiEndpoint]
   );
 
   const handleRetry = useCallback(() => {

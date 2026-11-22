@@ -10,7 +10,6 @@ import { NotificationBell } from "@/components/layout/NotificationBell";
 import { NAV_GROUPS } from "@/lib/constants";
 import { getStreak } from "@/lib/progressData";
 import { getXP, getXPLevel, getXPProgress } from "@/lib/xpData";
-import { lsRemove } from "@/lib/storage";
 import { syncNow } from "@/lib/progressSync";
 import { useFocusMode } from "@/context/FocusModeContext";
 import { useMobileMenu } from "@/context/MobileMenuContext";
@@ -180,7 +179,7 @@ export function Header({ title, subtitle }: HeaderProps) {
           <Link href="/statistiken" className="hidden flex-col items-end hover:opacity-80 sm:flex">
             <div className="flex items-center gap-1 text-xs font-semibold text-primary">
               ⚡ {xp} XP
-              <span className="font-normal text-text-secondary">· {xpLevelTitle}</span>
+              <span className="font-normal text-text-secondary">· {t.xpRanks[xpLevelTitle] ?? xpLevelTitle}</span>
             </div>
             <div className="mt-0.5 h-1 w-20 overflow-hidden rounded-full bg-gray-200">
               <div

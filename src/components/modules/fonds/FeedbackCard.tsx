@@ -88,7 +88,7 @@ export function FeedbackCard({
 
           <ActiveRecallPrompt
             feedback={fondsCase.feedback}
-            promptText={`Begründe in deinen eigenen Worten: ${fondsCase.question}`}
+            question={fondsCase.question}
             caseBriefing={fondsCase.situation}
             onComplete={() => setRecallDone(true)}
           />

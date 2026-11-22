@@ -1,5 +1,10 @@
 "use client";
 
+import { frenchKycForm } from "@/lib/translations/kyc-form";
+import { useLanguage } from "@/context/LanguageContext";
+import { SWISS_LOCALES } from "@/lib/i18n";
+import { getSpeechRecognition, type BrowserSpeechRecognition } from "@/lib/speech-recognition";
+
 import { useState, useRef, useEffect } from "react";
 import {
   ArrowUp, AlertCircle, CheckCircle, XCircle,
@@ -34,6 +39,7 @@ interface Props {
 }
 
 export function KycConversationRunner({ onBack }: Props) {
+  const { lang, t } = useLanguage();
   const [phase, setPhase] = useState<Phase>("briefing");
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -59,13 +65,13 @@ export function KycConversationRunner({ onBack }: Props) {
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const pendingTranscriptRef = useRef<string>("");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     setSpeechSupported(
-      !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
+      Boolean(getSpeechRecognition())
     );
     navigator.permissions?.query({ name: "microphone" as PermissionName }).then((status) => {
       setMicPermission(status.state);
@@ -109,11 +115,11 @@ export function KycConversationRunner({ onBack }: Props) {
     if (!ttsEnabled || !lastThomas) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(lastThomas.content);
-    utterance.lang = "de-CH";
+    utterance.lang = SWISS_LOCALES[lang];
     utterance.rate = 0.95;
     utterance.pitch = 1;
     window.speechSynthesis.speak(utterance);
-  }, [lastThomas, ttsEnabled, loading]);
+  }, [lastThomas, ttsEnabled, loading, lang]);
 
   async function sendMessage(textOverride?: string) {
     const text = (textOverride !== undefined ? textOverride : input).trim();
@@ -130,7 +136,7 @@ export function KycConversationRunner({ onBack }: Props) {
       const res = await fetch("/api/kyc-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: newMessages }),
+        body: JSON.stringify({ messages: newMessages, lang }),
       });
 
       const data = await res.json();
@@ -164,10 +170,9 @@ export function KycConversationRunner({ onBack }: Props) {
 
     setSpeechError(null);
 
-    const SpeechRec =
-      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognition();
     if (!SpeechRec) {
-      setSpeechError("Spracherkennung wird von diesem Browser nicht unterstützt (Chrome empfohlen).");
+      setSpeechError(t.speechRecognition.unsupported);
       return;
     }
 
@@ -175,19 +180,19 @@ export function KycConversationRunner({ onBack }: Props) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((t) => t.stop());
     } catch {
-      setSpeechError("Mikrofon-Zugriff verweigert – bitte in den Browser-Einstellungen erlauben.");
+      setSpeechError(t.speechRecognition.denied);
       return;
     }
 
     const recognition = new SpeechRec();
-    recognition.lang = "de-DE";
+    recognition.lang = lang === "de" ? "de-DE" : SWISS_LOCALES[lang];
     recognition.interimResults = false;
     recognition.continuous = false;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => setIsListening(true);
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
       const capped = text.slice(0, 500);
       setInput(capped);
@@ -199,14 +204,14 @@ export function KycConversationRunner({ onBack }: Props) {
       pendingTranscriptRef.current = "";
     };
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event) => {
       const msgs: Record<string, string> = {
-        "not-allowed": "Mikrofon-Zugriff verweigert – bitte in den Browser-Einstellungen erlauben.",
-        "no-speech": "Kein Ton erkannt – bitte nochmals versuchen.",
-        "network": "Netzwerkfehler bei der Spracherkennung.",
-        "audio-capture": "Kein Mikrofon gefunden.",
+        "not-allowed": t.speechRecognition.denied,
+        "no-speech": t.speechRecognition.noSpeech,
+        "network": t.speechRecognition.network,
+        "audio-capture": t.speechRecognition.noMicrophone,
       };
-      setSpeechError(msgs[event.error] ?? `Fehler: ${event.error}`);
+      setSpeechError(msgs[event.error] ?? `${t.speechRecognition.error}: ${event.error}`);
       setIsListening(false);
       pendingTranscriptRef.current = "";
     };
@@ -215,7 +220,7 @@ export function KycConversationRunner({ onBack }: Props) {
       recognition.start();
       recognitionRef.current = recognition;
     } catch (e) {
-      setSpeechError(`Spracherkennung konnte nicht gestartet werden: ${e instanceof Error ? e.message : String(e)}`);
+      setSpeechError(`${t.speechRecognition.startFailed}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -243,7 +248,7 @@ export function KycConversationRunner({ onBack }: Props) {
       const res = await fetch("/api/kyc-evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages, formData }),
+        body: JSON.stringify({ messages, formData, lang }),
       });
       if (!res.ok) throw new Error(`API ${res.status}`);
       const data = await res.json();
@@ -336,7 +341,7 @@ export function KycConversationRunner({ onBack }: Props) {
                     className="w-4 h-4 rounded flex-shrink-0 border-2 border-border"
                     style={{ marginTop: 1 }}
                   />
-                  {item}
+                  {lang === "fr" ? (frenchKycForm[item] ?? item) : item}
                 </div>
               ))}
             </div>
@@ -446,7 +451,7 @@ export function KycConversationRunner({ onBack }: Props) {
                   ) : (
                     <XCircle size={14} className="shrink-0" />
                   )}
-                  {item}
+                  {lang === "fr" ? (frenchKycForm[item] ?? item) : item}
                 </div>
               ))}
             </div>
@@ -781,7 +786,7 @@ export function KycConversationRunner({ onBack }: Props) {
                 </div>
               ) : (
                 <p className="text-sm leading-relaxed">
-                  {lastThomas?.content ?? "Guten Tag, ich möchte ein Konto eröffnen."}
+                  {lastThomas?.content ?? t.simulationAccountGreeting}
                 </p>
               )}
               <span
@@ -820,7 +825,7 @@ export function KycConversationRunner({ onBack }: Props) {
                   <button
                     onClick={toggleListening}
                     disabled={loading}
-                    aria-label={isListening ? "Aufnahme stoppen" : "Spracheingabe starten"}
+                    aria-label={isListening ? t.speechRecognition.stopRecording : t.speechRecognition.startRecording}
                     className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-lg transition-all disabled:cursor-not-allowed disabled:opacity-40 ${
                       isListening
                         ? "bg-red-500"
@@ -874,7 +879,7 @@ export function KycConversationRunner({ onBack }: Props) {
               <button
                 onClick={() => sendMessage()}
                 disabled={loading || !input.trim()}
-                aria-label="Senden"
+                aria-label={t.videoCall.send}
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg transition-all hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ArrowUp size={20} />
@@ -891,11 +896,11 @@ export function KycConversationRunner({ onBack }: Props) {
                   if (ttsEnabled && typeof window !== "undefined") window.speechSynthesis?.cancel();
                   setTtsEnabled((v) => !v);
                 }}
-                aria-label={ttsEnabled ? "Stimme ausschalten" : "Stimme einschalten"}
+                aria-label={ttsEnabled ? t.videoCall.voiceOff : t.videoCall.voiceOn}
                 className="flex items-center gap-1.5 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs text-gray-300 transition-colors hover:bg-white/20"
               >
                 {ttsEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
-                <span>Stimme {ttsEnabled ? "an" : "aus"}</span>
+                <span>{ttsEnabled ? t.videoCall.voiceOff : t.videoCall.voiceOn}</span>
               </button>
 
               {/* Notebook button */}

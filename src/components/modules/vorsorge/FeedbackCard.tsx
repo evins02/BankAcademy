@@ -69,7 +69,7 @@ export function FeedbackCard({
 
         <ActiveRecallPrompt
           feedback={vorsorgeCase.feedback}
-          promptText={`Begründe in deinen eigenen Worten: ${vorsorgeCase.question}`}
+          question={vorsorgeCase.question}
           caseBriefing={vorsorgeCase.situation}
           onComplete={() => setRecallDone(true)}
         />

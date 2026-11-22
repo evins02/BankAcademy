@@ -12,7 +12,9 @@ async function ensureTable() {
   `;
 }
 
-export async function GET(req: NextRequest) {
+export const dynamic = "force-dynamic";
+
+export async function GET() {
   try {
     const { userId } = await auth();
     if (!userId) {

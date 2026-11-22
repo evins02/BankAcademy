@@ -88,7 +88,7 @@ export function FeedbackPanel({
 
           <ActiveRecallPrompt
             feedback={zvCase.feedback}
-            promptText={`Begründe in deinen eigenen Worten: ${zvCase.question}`}
+            question={zvCase.question}
             caseBriefing={zvCase.briefing}
             onComplete={() => setRecallDone(true)}
           />

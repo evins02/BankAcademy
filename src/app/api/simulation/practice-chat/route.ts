@@ -1,3 +1,4 @@
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Difficulty, ConversationMessage } from "@/components/modules/simulation/sim-types";
 
@@ -83,10 +84,12 @@ export async function POST(req: Request) {
 
   let messages: ConversationMessage[];
   let difficulty: Difficulty;
+  let lang: string | undefined;
 
   try {
-    const body = await req.json() as { messages: ConversationMessage[]; difficulty?: Difficulty };
+    const body = await req.json() as { messages: ConversationMessage[]; difficulty?: Difficulty; lang?: string };
     messages = body.messages;
+    lang = body.lang;
     difficulty = body.difficulty ?? "fortgeschritten";
   } catch {
     return new Response(
@@ -108,7 +111,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const systemPrompt = BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "");
+  const systemPrompt = BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + generatedTextInstruction(lang);
   const mapped = messages
     .filter((m) => m.content && m.content.toString().trim() !== "")
     .map((m) => ({

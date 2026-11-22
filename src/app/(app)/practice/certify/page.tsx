@@ -18,8 +18,8 @@ export default function PracticeCertify() {
       />
       <div className="flex flex-1 items-center justify-center p-12 text-center">
         <div>
-          <p className="text-2xl font-bold text-text-primary mb-2">Bald verfügbar</p>
-          <p className="text-text-secondary text-sm">Zertifizierungsmodule sind in Entwicklung.</p>
+          <p className="text-2xl font-bold text-text-primary mb-2">{t.navItems["Bald verfügbar"]}</p>
+          <p className="text-text-secondary text-sm">{t.practicePlaceholder.certification}</p>
         </div>
       </div>
     </>
