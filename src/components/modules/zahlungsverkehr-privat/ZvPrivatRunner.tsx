@@ -1,5 +1,6 @@
 "use client";
 
+import { SoftFeedbackBanner } from "@/components/shared/SoftFeedbackBanner";
 import { useState, useCallback, useMemo } from "react";
 import { LevelSelector } from "./LevelSelector";
 import { LernblockCards } from "./LernblockCards";
@@ -29,6 +30,7 @@ export function ZvPrivatRunner() {
   const [activeLevel, setActiveLevel] = useState<LevelNum>(1);
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const [sessionResults, setSessionResults] = useState<CaseResult[]>([]);
 
   const levelConfig = localizedLevels.find((l) => l.level === activeLevel)!;
@@ -45,6 +47,7 @@ export function ZvPrivatRunner() {
     setActiveLevel(level);
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setView("lernblock");
   }, []);
@@ -54,8 +57,14 @@ export function ZvPrivatRunner() {
   }, []);
 
   const handleSubmit = useCallback(() => {
+    if (!selectedOption) return;
+    if (!isSecondAttempt && selectedOption !== currentCase.correct) {
+      setIsSecondAttempt(true);
+      setSelectedOption(null);
+      return;
+    }
     setView("feedback");
-  }, []);
+  }, [currentCase, selectedOption, isSecondAttempt]);
 
   const handleNext = useCallback(() => {
     if (!selectedOption) return;
@@ -74,7 +83,7 @@ export function ZvPrivatRunner() {
       levelNum: activeLevel,
       caseId: currentCase.id,
       caseTitle: String((currentCase as unknown as Record<string, unknown>).title ?? (currentCase as unknown as Record<string, unknown>).label ?? currentCase.id),
-      attempt: 1,
+      attempt: isSecondAttempt ? 2 : 1,
       timestamp: Date.now(),
       score: isCorrect ? 100 : 0,
       correct: isCorrect,
@@ -92,13 +101,15 @@ export function ZvPrivatRunner() {
     } else {
       setCaseIndex((i) => i + 1);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, isSecondAttempt]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setView("lernblock");
   }, []);
@@ -108,6 +119,7 @@ export function ZvPrivatRunner() {
     setActiveLevel(nextLevel);
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setView("lernblock");
   }, [activeLevel]);
@@ -123,6 +135,8 @@ export function ZvPrivatRunner() {
       )}
 
       {view === "lernblock" && <LernblockCards onContinue={handleLernblockDone} />}
+
+      {view === "playing" && isSecondAttempt && <SoftFeedbackBanner />}
 
       {view === "playing" && (
         <CaseCard

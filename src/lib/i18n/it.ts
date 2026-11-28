@@ -1181,6 +1181,8 @@ export const it: typeof de = {
     noteOpen: "Apri la nota",
   },
   scenarioChrome: {
+    retryTitle: "Risposta errata – tentativo 2 di 2",
+    retryPrompt: "Scegli una risposta e confermala di nuovo.",
     confirmBtn: "Conferma risposta",
     situationLabel: "SITUAZIONE",
     scenarioCounter: "Scenario {n} di {total}",

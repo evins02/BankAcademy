@@ -1178,6 +1178,8 @@ export const de = {
     noteOpen: "Notiz öffnen",
   },
   scenarioChrome: {
+    retryTitle: "Noch nicht ganz richtig – Versuch 2 von 2",
+    retryPrompt: "Wähle eine Antwort und bestätige sie erneut.",
     confirmBtn: "Antwort bestätigen",
     situationLabel: "SITUATION",
     scenarioCounter: "Szenario {n} von {total}",

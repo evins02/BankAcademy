@@ -1,5 +1,6 @@
 "use client";
 
+import { SoftFeedbackBanner } from "@/components/shared/SoftFeedbackBanner";
 import { useState, useCallback, useMemo } from "react";
 import { LevelSelector } from "./LevelSelector";
 import { LernblockCards } from "./LernblockCards";
@@ -35,6 +36,7 @@ export function FondsRunner() {
   const [activeLevel, setActiveLevel] = useState<LevelNum>(1);
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const [sessionResults, setSessionResults] = useState<CaseResult[]>([]);
 
   const [wrongStreak, setWrongStreak] = useState(0);
@@ -59,6 +61,7 @@ export function FondsRunner() {
     setActiveLevel(level);
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setWrongStreak(0);
     setShowSmartTip(false);
@@ -71,8 +74,14 @@ export function FondsRunner() {
   }, []);
 
   const handleSubmit = useCallback(() => {
+    if (!selectedOption) return;
+    if (!isSecondAttempt && selectedOption !== currentCase.correct) {
+      setIsSecondAttempt(true);
+      setSelectedOption(null);
+      return;
+    }
     setView("feedback");
-  }, []);
+  }, [currentCase, selectedOption, isSecondAttempt]);
 
   const handleNext = useCallback(() => {
     if (!selectedOption) return;
@@ -90,7 +99,7 @@ export function FondsRunner() {
       levelNum: activeLevel,
       caseId: currentCase.id,
       caseTitle: currentCase.title ?? currentCase.id,
-      attempt: 1,
+      attempt: isSecondAttempt ? 2 : 1,
       timestamp: Date.now(),
       score: isCorrect ? 100 : 0,
       correct: isCorrect,
@@ -141,13 +150,15 @@ export function FondsRunner() {
     } else {
       setCaseIndex((i) => i + 1);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime, localizedFondsLevels]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, wrongStreak, levelStartTime, localizedFondsLevels, isSecondAttempt]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setWrongStreak(0);
     setShowSmartTip(false);
@@ -159,6 +170,7 @@ export function FondsRunner() {
       setActiveLevel((l) => (l + 1) as LevelNum);
       setCaseIndex(0);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setSessionResults([]);
       setWrongStreak(0);
       setShowSmartTip(false);
@@ -200,6 +212,8 @@ export function FondsRunner() {
           onOpenGlossar={openGlossar}
         />
       )}
+
+      {view === "playing" && isSecondAttempt && <SoftFeedbackBanner />}
 
       {view === "playing" && currentCase && (
         <CaseCard

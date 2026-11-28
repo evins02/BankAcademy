@@ -1,5 +1,6 @@
 "use client";
 
+import { SoftFeedbackBanner } from "@/components/shared/SoftFeedbackBanner";
 import { useState, useCallback } from "react";
 import { NoteModal } from "@/components/shared/NoteModal";
 import { LevelSelector } from "./LevelSelector";
@@ -28,6 +29,7 @@ export function SparenKontoRunner() {
   const [activeLevel, setActiveLevel] = useState<LevelNum>(1);
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<OptionKey | null>(null);
+  const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const [sessionResults, setSessionResults] = useState<ScenarioResult[]>([]);
   const [lückentextAnswer, setLückentextAnswer] = useState("");
   const [noteOpen, setNoteOpen] = useState(false);
@@ -45,14 +47,23 @@ export function SparenKontoRunner() {
     setActiveLevel(level);
     setScenarioIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setLückentextAnswer("");
     setView("playing");
   }, []);
 
   const handleSubmit = useCallback(() => {
+    if (!isLt(currentScenario)) {
+      if (!selectedOption) return;
+      if (!isSecondAttempt && selectedOption !== (currentScenario as { correct: OptionKey }).correct) {
+        setIsSecondAttempt(true);
+        setSelectedOption(null);
+        return;
+      }
+    }
     setView("feedback");
-  }, []);
+  }, [currentScenario, selectedOption, isSecondAttempt]);
 
   const handleNext = useCallback(() => {
     const isLückentext = isLt(currentScenario);
@@ -80,6 +91,7 @@ export function SparenKontoRunner() {
     } else {
       setScenarioIndex((i) => i + 1);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setLückentextAnswer("");
       setView("playing");
     }
@@ -88,6 +100,7 @@ export function SparenKontoRunner() {
   const handleRetry = useCallback(() => {
     setScenarioIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setLückentextAnswer("");
     setView("playing");
@@ -106,6 +119,8 @@ export function SparenKontoRunner() {
           onSelectLevel={handleSelectLevel}
         />
       )}
+
+      {view === "playing" && isSecondAttempt && <SoftFeedbackBanner />}
 
       {view === "playing" && currentScenario && (
         isLt(currentScenario) ? (

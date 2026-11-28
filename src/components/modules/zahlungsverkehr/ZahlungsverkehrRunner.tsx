@@ -1,5 +1,6 @@
 "use client";
 
+import { SoftFeedbackBanner } from "@/components/shared/SoftFeedbackBanner";
 import { useState, useCallback, useMemo } from "react";
 import { LevelSelector } from "./LevelSelector";
 import { LernblockCard } from "./LernblockCard";
@@ -43,6 +44,7 @@ export function ZahlungsverkehrRunner() {
   const [activeLevel, setActiveLevel] = useState<LevelNum>(1);
   const [caseIndex, setCaseIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<OptionKey | null>(null);
+  const [isSecondAttempt, setIsSecondAttempt] = useState(false);
   const [sessionResults, setSessionResults] = useState<CaseResult[]>([]);
   const [lückentextAnswer, setLückentextAnswer] = useState("");
   const [offeneFrageAnswer, setOffeneFrageAnswer] = useState("");
@@ -80,6 +82,7 @@ export function ZahlungsverkehrRunner() {
     setActiveLevel(level);
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setLückentextAnswer("");
     setOffeneFrageAnswer("");
@@ -94,8 +97,16 @@ export function ZahlungsverkehrRunner() {
   }, []);
 
   const handleSubmit = useCallback(() => {
+    if (!isLt(currentCase) && !isOf(currentCase)) {
+      if (!selectedOption) return;
+      if (!isSecondAttempt && selectedOption !== (currentCase as { correct: OptionKey }).correct) {
+        setIsSecondAttempt(true);
+        setSelectedOption(null);
+        return;
+      }
+    }
     setView("feedback");
-  }, []);
+  }, [currentCase, selectedOption, isSecondAttempt]);
 
   const handleNext = useCallback(() => {
     const isLückentext = isLt(currentCase);
@@ -160,6 +171,7 @@ export function ZahlungsverkehrRunner() {
     } else {
       setCaseIndex((i) => i + 1);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setLückentextAnswer("");
       setOffeneFrageAnswer("");
       setView("playing");
@@ -169,6 +181,7 @@ export function ZahlungsverkehrRunner() {
   const handleRetry = useCallback(() => {
     setCaseIndex(0);
     setSelectedOption(null);
+    setIsSecondAttempt(false);
     setSessionResults([]);
     setLückentextAnswer("");
     setOffeneFrageAnswer("");
@@ -182,6 +195,7 @@ export function ZahlungsverkehrRunner() {
       setActiveLevel((l) => (l + 1) as LevelNum);
       setCaseIndex(0);
       setSelectedOption(null);
+      setIsSecondAttempt(false);
       setSessionResults([]);
       setLückentextAnswer("");
       setOffeneFrageAnswer("");
@@ -224,6 +238,8 @@ export function ZahlungsverkehrRunner() {
           onOpenGlossar={openGlossar}
         />
       )}
+
+      {view === "playing" && isSecondAttempt && <SoftFeedbackBanner />}
 
       {view === "playing" && currentCase && (
         isLt(currentCase) ? (
