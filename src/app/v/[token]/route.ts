@@ -9,7 +9,10 @@ interface VideoMessage {
   title?: string;
 }
 
-const valiantVideoUrl = "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_Valiant_Final_V3.mp4";
+const videoPosters: Partial<Record<string, string>> = {
+  "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_Valiant_Final_V3.mp4": "/valiant-video-poster.webp",
+  "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_SGKB_Final_V2.mp4": "/sgkb-video-poster.webp",
+};
 const tokenPattern = /^[a-f0-9]{64}$/;
 
 function findMessage(token: string): VideoMessage | undefined {
@@ -100,7 +103,8 @@ export function GET(_request: Request, { params }: { params: { token: string } }
 
   const bank = escapeHtml(message.bank);
   const title = message.title || `BankAcademy – Persönliche Videobotschaft für ${message.bank}`;
-  const poster = message.videoUrl === valiantVideoUrl ? ' poster="/valiant-video-poster.webp"' : "";
+  const posterUrl = videoPosters[message.videoUrl];
+  const poster = posterUrl ? ` poster="${escapeHtml(posterUrl)}"` : "";
   return page(200, title, `<header>
       <h1>Guten Tag, ${escapeHtml(message.recipient)}</h1>
       <p>Eine persönliche Videobotschaft für ${bank}.</p>
