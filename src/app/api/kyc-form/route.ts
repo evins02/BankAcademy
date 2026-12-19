@@ -1,3 +1,4 @@
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import { NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { requireAuth } from "@/lib/requireAuth";
@@ -8,7 +9,7 @@ export const maxDuration = 30;
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
-function buildSystemPrompt(): string {
+function buildSystemPrompt(lang: unknown): string {
   const today = new Date().toLocaleDateString("de-CH", {
     day: "2-digit",
     month: "2-digit",
@@ -57,19 +58,19 @@ Antworte NUR mit validem JSON (kein Markdown, kein Text davor/danach):
   "feedback": "2-3 Sätze praktisches Ausbildner-Feedback auf Deutsch"
 }
 
-BESTANDEN nur wenn alle 8 Punkte erfüllt UND keine Fehler.`;
+BESTANDEN nur wenn alle 8 Punkte erfüllt UND keine Fehler.${generatedTextInstruction(lang)}`;
 }
 
 export async function POST(req: Request) {
   const unauth = await requireAuth(req);
   if (unauth) return unauth;
   try {
-    const { formData } = (await req.json()) as { formData: Record<string, unknown> };
+    const { formData, lang } = (await req.json()) as { formData: Record<string, unknown>; lang?: string };
 
     const response = await anthropic.messages.create({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 1400,
-      system: buildSystemPrompt(),
+      system: buildSystemPrompt(lang),
       messages: [
         {
           role: "user",

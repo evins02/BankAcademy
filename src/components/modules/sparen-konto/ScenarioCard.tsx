@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { StickyNote } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { SK_LEVELS, type SkScenario, type OptionKey } from "@/lib/sparen-konto";
-import { getNotes } from "@/lib/notesData";
 
 interface ScenarioCardProps {
   scenario: SkScenario;
@@ -27,43 +26,25 @@ export function ScenarioCard({
   onSubmit,
   onOpenNote,
 }: ScenarioCardProps) {
+  const { t } = useLanguage();
   const levelConfig = SK_LEVELS.find((l) => l.level === scenario.level)!;
-  const [hasNote, setHasNote] = useState(false);
-
-  useEffect(() => {
-    const notes = getNotes();
-    setHasNote(!!notes[`sparen-konto-${scenario.id}`]?.content?.trim());
-  }, [scenario.id]);
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
-            Level {scenario.level} – {levelConfig.label}
+            {t.dashboard.levels[scenario.level]}
           </Badge>
-          <button
-            onClick={onOpenNote}
-            className={cn(
-              "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-              hasNote
-                ? "border-amber-300 bg-amber-50 text-amber-700"
-                : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-            )}
-            title="Notiz zu diesem Szenario"
-            aria-label="Notiz öffnen"
-          >
-            <StickyNote size={11} />
-            {hasNote ? "Notiz" : "📝"}
-          </button>
+          <ScenarioNoteButton scenarioId={`sparen-konto-${scenario.id}`} onClick={onOpenNote} />
           <span className="text-xs text-text-secondary">
-            Szenario {scenarioIndex + 1} von {total}
+            {t.scenarioChrome.scenarioCounter.replace("{n}", String(scenarioIndex + 1)).replace("{total}", String(total))}
           </span>
         </div>
 
         <div className="mb-6 rounded-DEFAULT bg-background p-4">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
-            Situation
+            {t.scenarioChrome.situationLabel}
           </p>
           <p className="text-sm leading-relaxed text-text-primary">{scenario.situation}</p>
         </div>
@@ -98,7 +79,7 @@ export function ScenarioCard({
         </div>
 
         <Button onClick={onSubmit} disabled={selectedOption === null} className="w-full">
-          Antwort bestätigen
+          {t.scenarioChrome.confirmBtn}
         </Button>
       </div>
     </div>

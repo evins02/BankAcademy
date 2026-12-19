@@ -1,3 +1,4 @@
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { isMitarbeiter } from "@/lib/getUserRole";
@@ -36,17 +37,24 @@ function jsonNoStore(body: unknown) {
 export async function POST(req: NextRequest) {
   const unauth = await requireAuth(req);
   if (unauth) return unauth;
-  const { feedback, studentText } = await req.json();
+  const { feedback, studentText, lang } = await req.json();
+
+  const fallback = lang === "fr" ? {
+    verdict: "TEILWEISE",
+    richtig: "Ta réponse a été enregistrée.",
+    fehlt: "Compare ta réponse avec l’explication ci-dessous.",
+    ideal: "Lis attentivement l’explication.",
+  } : FALLBACK;
 
   if (!studentText?.trim()) {
-    return jsonNoStore(FALLBACK);
+    return jsonNoStore(fallback);
   }
 
   const profi = await isMitarbeiter();
   const rolle = profi ? "Mitarbeitenden" : "Lernenden";
   const coach = profi
-    ? "Du bist ein Banking-Fachcoach für erfahrene Bankmitarbeitende. Bewerte die Antwort sachlich und direkt auf Deutsch."
-    : "Du bist ein Banklehr-Coach. Bewerte die Antwort des Lernenden sachlich und konstruktiv auf Deutsch.";
+    ? "Du bist ein Banking-Fachcoach für erfahrene Bankmitarbeitende. Bewerte die Antwort sachlich und direkt."
+    : "Du bist ein Banklehr-Coach. Bewerte die Antwort des Lernenden sachlich und konstruktiv.";
   const hinweis = profi
     ? "- Wenn die Antwort sehr gut ist: fehlt = \"Vollständig – nichts Wesentliches fehlt.\""
     : "- Wenn die Antwort sehr gut ist: fehlt = \"Vollständig – nichts Wesentliches fehlt.\"\n- Wenn der Lernende etwas überspringt oder nur oberflächlich antwortet, weise im fehlt-Feld darauf hin, dass das Verständnis der Begründungen im echten Bankalltag und in der Prüfung entscheidend ist";
@@ -72,8 +80,8 @@ Regeln zur Einstufung (verdict) – bewerte grosszügig, nicht pedantisch:
 - FALSCH: Mindestens eine Aussage ist inhaltlich falsch, oder die Antwort geht am Thema vorbei bzw. beantwortet die Frage nicht.
 - Bewerte grosszügig nach dem Wesentlichen, nicht nach Vollständigkeit jedes Details, nicht nach Wortwahl, Stil oder fehlenden Gesetzeszitaten. Im Zweifel (Kernaussage stimmt, nur Nebensächliches fehlt) lieber RICHTIG als TEILWEISE vergeben.
 - Halte jedes Feld auf maximal 2 kurze Sätze
-- Deutsch, Schweizer Schreibweise
-${hinweis}`,
+${hinweis}
+${generatedTextInstruction(lang) || "- Deutsch, Schweizer Schreibweise"}`,
         },
       ],
     });
@@ -92,8 +100,8 @@ ${hinweis}`,
         // fall through to fallback
       }
     }
-    return jsonNoStore({ ...FALLBACK, error: true });
+    return jsonNoStore({ ...fallback, error: true });
   } catch {
-    return jsonNoStore({ ...FALLBACK, error: true });
+    return jsonNoStore({ ...fallback, error: true });
   }
 }

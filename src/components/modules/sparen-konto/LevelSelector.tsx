@@ -17,7 +17,7 @@ export function LevelSelector({ completedLevels, levelScores, onSelectLevel }: L
   const { t } = useLanguage();
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      {SK_LEVELS.map(({ level, label, badgeVariant, scenarios }) => {
+      {SK_LEVELS.map(({ level, badgeVariant, scenarios }) => {
         const isLocked = level > 1 && !completedLevels.has((level - 1) as LevelNum);
         const isCompleted = completedLevels.has(level);
         const score = levelScores[level];
@@ -32,7 +32,7 @@ export function LevelSelector({ completedLevels, levelScores, onSelectLevel }: L
           >
             <div className="flex items-start justify-between">
               <Badge variant={isLocked ? "neutral" : badgeVariant}>
-                Level {level} – {label}
+                {t.dashboard.levels[level]}
               </Badge>
               {isLocked && <Lock size={16} className="shrink-0 text-text-secondary" />}
               {isCompleted && <CheckCircle2 size={16} className="shrink-0 text-primary" />}

@@ -1,5 +1,7 @@
 "use client";
 
+import { frenchKycForm } from "@/lib/translations/kyc-form";
+import { useLanguage } from "@/context/LanguageContext";
 import { useState, useCallback, useEffect } from "react";
 import { KycFormCard } from "./KycFormCard";
 import { KycFeedbackCard } from "./KycFeedbackCard";
@@ -14,6 +16,7 @@ interface KycFormRunnerProps {
 }
 
 export function KycFormRunner({ onBack }: KycFormRunnerProps) {
+  const { lang } = useLanguage();
   const [view, setView] = useState<RunnerView>("form");
   const [evaluation, setEvaluation] = useState<KycEvaluation | null>(null);
   const [isDemo, setIsDemo] = useState(false);
@@ -26,7 +29,7 @@ export function KycFormRunner({ onBack }: KycFormRunnerProps) {
       const res = await fetch("/api/kyc-form", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formData }),
+        body: JSON.stringify({ formData, lang }),
       });
 
       if (!res.ok) throw new Error(`API ${res.status}`);
@@ -43,7 +46,7 @@ export function KycFormRunner({ onBack }: KycFormRunnerProps) {
       setIsDemo(true);
     }
     setView("feedback");
-  }, []);
+  }, [lang]);
 
   // Award XP and show confetti once when feedback arrives
   useEffect(() => {
@@ -84,7 +87,7 @@ export function KycFormRunner({ onBack }: KycFormRunnerProps) {
               style={{ borderColor: "var(--primary, #0D1B4B)", borderTopColor: "transparent" }}
             />
             <div className="text-center">
-              <p className="text-base font-semibold text-text-primary">Formular wird geprüft…</p>
+              <p className="text-base font-semibold text-text-primary">{lang === "fr" ? frenchKycForm["Formular wird geprüft…"] : "Formular wird geprüft…"}</p>
               <p className="text-sm text-text-secondary mt-1">
                 Compliance-Check gemäss VSB 20 und GwG
               </p>

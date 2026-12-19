@@ -225,7 +225,7 @@ export default function LombardkreditPage() {
       addXP(50);
       setBonusAwarded(true);
     }
-  }, [correctCount, bonusAwarded]);
+  }, [correctCount, bonusAwarded, SCENARIOS.length]);
 
   return (
     <>

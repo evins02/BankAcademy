@@ -86,7 +86,7 @@ export function FeedbackPanel({
 
           <ActiveRecallPrompt
             feedback={scenario.feedback}
-            promptText={`Begründe in deinen eigenen Worten: ${scenario.question}`}
+            question={scenario.question}
             caseBriefing={scenario.situation}
             onComplete={() => setRecallDone(true)}
           />

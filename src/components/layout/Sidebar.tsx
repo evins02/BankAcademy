@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -147,30 +147,28 @@ export function Sidebar() {
     });
   }
 
-  const APPRENTICE_LEHRJAHRE = new Set(["lj1", "lj2", "lj3"]);
-  const visibleGroups = NAV_GROUPS
-    .filter((group) => {
-      if (!isLoaded || !user) return !group.requiredRoles;
-      const lj = profile.lehrjahr;
-      if (group.requiredRoles?.includes("mitarbeiter")) {
-        return !lj || !APPRENTICE_LEHRJAHRE.has(lj);
-      }
-      if (group.apprenticeOnly) {
-        return lj !== "mitarbeiter";
-      }
-      return true;
-    })
-    .map((group) => {
-      const abt = profile.abteilung;
-      const noFilter = !abt || abt === "keine";
-      return {
+  const { lehrjahr, abteilung } = profile;
+  const hasLoadedUser = isLoaded && Boolean(user);
+  const visibleGroups = useMemo(() => {
+    const apprenticeYears = new Set(["lj1", "lj2", "lj3"]);
+    const showAllDepartments = !abteilung || abteilung === "keine";
+
+    return NAV_GROUPS
+      .filter((group) => {
+        if (!hasLoadedUser) return !group.requiredRoles;
+        if (group.requiredRoles?.includes("mitarbeiter")) {
+          return !lehrjahr || !apprenticeYears.has(lehrjahr);
+        }
+        return !group.apprenticeOnly || lehrjahr !== "mitarbeiter";
+      })
+      .map((group) => ({
         ...group,
         items: group.items.filter((item) =>
-          noFilter || !item.abteilungen?.length || item.abteilungen.includes(abt)
+          showAllDepartments || !item.abteilungen?.length || item.abteilungen.includes(abteilung)
         ),
-      };
-    })
-    .filter((group) => group.items.length > 0);
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [hasLoadedUser, lehrjahr, abteilung]);
 
   const [openItems, setOpenItems] = useState<Set<string>>(() => {
     const open = new Set<string>();
@@ -194,7 +192,7 @@ export function Sidebar() {
         }
       }
     }
-  }, [pathname]);
+  }, [pathname, visibleGroups]);
 
   const toggle = (label: string) => {
     setOpenItems((prev) => {

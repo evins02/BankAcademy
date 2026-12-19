@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { StickyNote } from "lucide-react";
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { AL_LEVELS, type AnlageScenario, type OptionKey } from "@/lib/anlagekunde";
-import { getNotes } from "@/lib/notesData";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface CaseCardProps {
@@ -30,35 +28,16 @@ export function CaseCard({
 }: CaseCardProps) {
   const { t } = useLanguage();
   const levelConfig = AL_LEVELS.find((l) => l.level === scenario.level)!;
-  const [hasNote, setHasNote] = useState(false);
-
-  useEffect(() => {
-    const notes = getNotes();
-    setHasNote(!!notes[`anlagekunde-${scenario.id}`]?.content?.trim());
-  }, [scenario.id]);
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
             Level {scenario.level} – {levelConfig.label}
           </Badge>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenNote}
-              className={cn(
-                "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-                hasNote
-                  ? "border-amber-300 bg-amber-50 text-amber-700"
-                  : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-              )}
-              title="Notiz"
-              aria-label="Notiz öffnen"
-            >
-              <StickyNote size={11} />
-              {hasNote ? t.scenarioChrome.noteLabel : null}
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ScenarioNoteButton scenarioId={`anlagekunde-${scenario.id}`} onClick={onOpenNote} />
             <span className="text-xs text-text-secondary">
               {t.scenarioChrome.scenarioCounter.replace("{n}", String(scenarioIndex + 1)).replace("{total}", String(total))}
             </span>

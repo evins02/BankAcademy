@@ -77,7 +77,7 @@ export function BkoKycRunner() {
       setLastSubmission(null);
       setView("playing");
     }
-  }, [isLastScenario, sessionResults, activeLevel]);
+  }, [isLastScenario, sessionResults, activeLevel, currentScenario, lastSubmission]);
 
   const handleRetry = useCallback(() => {
     setScenarioIndex(0);

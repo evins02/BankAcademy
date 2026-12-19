@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import type { SubmoduleCase, LevelNum, OptionKey } from "@/lib/anlage-submodule-types";
+import type { SubmoduleCase, LevelNum } from "@/lib/anlage-submodule-types";
 
 const client = new Anthropic();
 

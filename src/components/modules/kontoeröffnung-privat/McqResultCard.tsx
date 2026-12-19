@@ -47,7 +47,7 @@ export function McqResultCard({ c, selected, isLastCase, onNext, onSkip }: McqRe
       {/* Active recall before the answer is revealed */}
       <ActiveRecallPrompt
         feedback={c.feedback}
-        promptText={`Begründe in deinen eigenen Worten: ${c.question}`}
+        question={c.question}
         caseBriefing={c.briefing}
         onComplete={() => setRecallDone(true)}
       />

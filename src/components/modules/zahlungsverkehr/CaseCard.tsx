@@ -1,13 +1,13 @@
 "use client";
 
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { useEffect, useState } from "react";
-import { StickyNote, Bookmark } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ZV_LEVELS, type ZvCase, type OptionKey } from "@/lib/zahlungsverkehr";
 import { ScenarioTimer } from "@/components/shared/ScenarioTimer";
-import { getNotes } from "@/lib/notesData";
 import { toggleBookmark, isBookmarked } from "@/lib/bookmarksData";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -41,13 +41,10 @@ export function CaseCard({
   const diffTime = DIFFICULTY_TIME[zvCase.level as 1 | 2 | 3];
   const diffLabel = zvCase.level === 1 ? t.scenarioChrome.levelBeginner : zvCase.level === 2 ? t.scenarioChrome.levelIntermediate : t.scenarioChrome.levelAdvanced;
   const [showHint, setShowHint] = useState(false);
-  const [hasNote, setHasNote] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
 
   useEffect(() => {
     if (!localStorage.getItem("kb-hint-seen")) setShowHint(true);
-    const notes = getNotes();
-    setHasNote(!!notes[`zv-${zvCase.id}`]?.content?.trim());
     setBookmarked(isBookmarked(`zv-${zvCase.id}`));
   }, [zvCase.id]);
 
@@ -93,11 +90,11 @@ export function CaseCard({
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-3 flex items-center justify-between">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
             Level {zvCase.level} – {levelConfig.label}
           </Badge>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {levelStartTime && <ScenarioTimer startTime={levelStartTime} />}
             <button
               onClick={handleBookmark}
@@ -112,20 +109,7 @@ export function CaseCard({
             >
               <Bookmark size={12} className={bookmarked ? "fill-current" : ""} />
             </button>
-            <button
-              onClick={onOpenNote}
-              className={cn(
-                "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-                hasNote
-                  ? "border-amber-300 bg-amber-50 text-amber-700"
-                  : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-              )}
-              title="Notiz"
-              aria-label="Notiz öffnen"
-            >
-              <StickyNote size={11} />
-              {hasNote ? t.scenarioChrome.noteLabel : null}
-            </button>
+            <ScenarioNoteButton scenarioId={`zv-${zvCase.id}`} onClick={onOpenNote} />
             <span className="text-xs text-text-secondary">
               {t.scenarioChrome.fallCounter.replace("{n}", String(caseIndex + 1)).replace("{total}", String(total))}
             </span>

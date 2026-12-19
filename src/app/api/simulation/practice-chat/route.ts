@@ -1,3 +1,5 @@
+import { MANDATE_TRANSFER_PROMPT, MANDATE_TRANSFER_SCENARIO } from "@/lib/mandate-transfer-simulation";
+import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Difficulty, ConversationMessage } from "@/components/modules/simulation/sim-types";
 
@@ -83,10 +85,14 @@ export async function POST(req: Request) {
 
   let messages: ConversationMessage[];
   let difficulty: Difficulty;
+  let lang: string | undefined;
+  let isMandateTransfer = false;
 
   try {
-    const body = await req.json() as { messages: ConversationMessage[]; difficulty?: Difficulty };
+    const body = await req.json() as { messages: ConversationMessage[]; difficulty?: Difficulty; lang?: string; scenario?: string };
     messages = body.messages;
+    lang = body.lang;
+    isMandateTransfer = body.scenario === MANDATE_TRANSFER_SCENARIO;
     difficulty = body.difficulty ?? "fortgeschritten";
   } catch {
     return new Response(
@@ -108,7 +114,9 @@ export async function POST(req: Request) {
     );
   }
 
-  const systemPrompt = BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "");
+  const systemPrompt = isMandateTransfer
+    ? MANDATE_TRANSFER_PROMPT
+    : BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + generatedTextInstruction(lang);
   const mapped = messages
     .filter((m) => m.content && m.content.toString().trim() !== "")
     .map((m) => ({

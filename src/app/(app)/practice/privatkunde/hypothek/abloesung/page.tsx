@@ -48,8 +48,38 @@ const OPENINGS: Record<Difficulty, string[]> = {
   ],
 };
 
+const FRENCH_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Bonjour. J’ai rendez-vous au sujet de mon hypothèque. J’aimerais examiner la possibilité de changer de banque.",
+    "Bonjour. Une collègue m’a dit que vous proposiez de bonnes conditions. J’aimerais en savoir plus.",
+  ],
+  fortgeschritten: [
+    "Bonjour. Mon hypothèque à taux fixe chez PostFinance arrive à échéance dans huit mois. J’aimerais comparer les offres et obtenir des chiffres précis.",
+    "Bonjour. Mon taux chez PostFinance était de 2,8 %. Que pouvez-vous me proposer ? Je consulte plusieurs banques en ce moment.",
+  ],
+  challenge: [
+    "Bonjour. Je serai brève : Raiffeisen me propose 2,1 % sur dix ans. Pouvez-vous faire mieux ? Et combien me coûterait le changement au total ?",
+    "Bonjour. Il me reste huit mois sur mon hypothèque de 650 000 CHF. Raiffeisen me propose un taux fixe de 2,1 % sur dix ans. Quelle est votre meilleure offre et quels frais dois-je prévoir ?",
+  ],
+};
+
+const ITALIAN_OPENINGS: Record<Difficulty, string[]> = {
+  einsteiger: [
+    "Buongiorno. Ho un appuntamento per la mia ipoteca. Vorrei valutare un cambio di banca.",
+    "Buongiorno. Una collega mi ha detto che offrite buone condizioni. Vorrei saperne di più.",
+  ],
+  fortgeschritten: [
+    "Buongiorno. La mia ipoteca a tasso fisso presso PostFinance scade tra otto mesi. Vorrei confrontare le offerte e avere cifre precise.",
+    "Buongiorno. Con PostFinance pagavo il 2,8%. Che cosa può offrirmi? Sto consultando diverse banche.",
+  ],
+  challenge: [
+    "Buongiorno. Sarò breve: Raiffeisen mi offre il 2,1% per dieci anni. Può offrirmi di meglio? Quanto costerebbe il cambio in totale?",
+    "Buongiorno. Mi restano otto mesi su un’ipoteca di 650 000 CHF. Raiffeisen offre un tasso fisso del 2,1% per dieci anni. Qual è la sua offerta migliore e quali costi devo prevedere?",
+  ],
+};
+
 export default function HypothekAbloesung() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   return (
     <>
       <Header title={`${t.navItems["Hypotheken"]} – ${t.navItems["Ablösung Fremdbank"]}`} subtitle="Sandra Meyer · Bankwechsel / Offertvergleich" />
@@ -64,7 +94,7 @@ export default function HypothekAbloesung() {
       />
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-hypothek"
-        openings={OPENINGS}
+        openings={lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}
       />

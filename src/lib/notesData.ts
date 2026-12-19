@@ -2,6 +2,8 @@
 
 import { ls, lsSet } from "./storage";
 
+export const SCENARIO_NOTES_CHANGED = "scenario-notes-changed";
+
 export interface ScenarioNote {
   scenarioId: string;
   moduleId: string;
@@ -29,6 +31,7 @@ export function saveNote(note: ScenarioNote) {
   }
   if (typeof window !== "undefined") {
     lsSet("scenario-notes", JSON.stringify(notes));
+    window.dispatchEvent(new Event(SCENARIO_NOTES_CHANGED));
   }
 }
 
@@ -37,5 +40,6 @@ export function deleteNote(scenarioId: string) {
   delete notes[scenarioId];
   if (typeof window !== "undefined") {
     lsSet("scenario-notes", JSON.stringify(notes));
+    window.dispatchEvent(new Event(SCENARIO_NOTES_CHANGED));
   }
 }

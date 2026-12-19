@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Download, Users, MessageSquare, CheckCircle2, XCircle,
-  Loader2, Lock, Star, QrCode, Copy, Check,
+  Loader2, Lock, Star, Copy, Check,
 } from "lucide-react";
 import QRCodeLib from "qrcode";
 
@@ -232,7 +232,6 @@ function QrCard({ code, baseUrl }: { code: string; baseUrl: string }) {
 export default function AdminPage() {
   const [code, setCode] = useState("");
   const [authed, setAuthed] = useState(false);
-  const [adminCode, setAdminCode] = useState("");
   const [stats, setStats] = useState<Stats | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
@@ -251,16 +250,15 @@ export default function AdminPage() {
       const res = await fetch("/api/admin/registrations", {
         headers: { "x-admin-code": code },
       });
-      let data: any = {};
+      let data: { error?: string; stats?: Stats; users?: UserRow[]; feedback?: FeedbackRow[] } | null = null;
       try { data = await res.json(); } catch { /* non-JSON response */ }
       if (!res.ok) {
         setError(data?.error ?? `HTTP ${res.status} – prüfe /api/admin/ping`);
         return;
       }
-      setStats(data.stats);
-      setUsers(data.users ?? []);
-      setFeedback(data.feedback ?? []);
-      setAdminCode(code);
+      setStats(data?.stats ?? null);
+      setUsers(data?.users ?? []);
+      setFeedback(data?.feedback ?? []);
       setAuthed(true);
 
       // Load demo codes in background

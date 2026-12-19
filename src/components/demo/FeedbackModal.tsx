@@ -343,7 +343,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
         >
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, color: TEXT }}>
-              Pilot-Feedback 💬
+              Pilot-Feedback
             </div>
             <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>
               Hilf uns, BankAcademy zu verbessern

@@ -145,7 +145,7 @@ export function MahnwesenRunner() {
       setIsMcqSecondAttempt(false);
       setView("playing");
     }
-  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, lückentextAnswer, offeneFrageAnswer, isMcqSecondAttempt]);
+  }, [selectedOption, currentCase, sessionResults, isLastCase, activeLevel, lückentextAnswer, isMcqSecondAttempt]);
 
   const handleRetry = useCallback(() => {
     setCaseIndex(0);

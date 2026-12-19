@@ -1,5 +1,9 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
+import { SWISS_LOCALES } from "@/lib/i18n";
+import { getSpeechRecognition, type BrowserSpeechRecognition } from "@/lib/speech-recognition";
+
 import { useState, useRef, useEffect } from "react";
 import { Phone, Mic, MicOff, Video, ArrowUp, AlertCircle, Lightbulb, Volume2, VolumeX } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,6 +17,7 @@ const MOOD_CONFIG: Record<Mood, { icon: string; label: string; color: string }> 
 
 interface AiVideoCallUIProps {
   messages: ConversationMessage[];
+  customerOnly?: boolean;
   thomasSpeech: string;
   mood: Mood;
   moodReason: string;
@@ -40,6 +45,7 @@ function scoreBorder(s: number) {
 
 export function AiVideoCallUI({
   messages,
+  customerOnly = false,
   thomasSpeech,
   mood,
   moodReason,
@@ -52,6 +58,7 @@ export function AiVideoCallUI({
   onSend,
   onEndCall,
 }: AiVideoCallUIProps) {
+  const { lang, t } = useLanguage();
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -62,14 +69,14 @@ export function AiVideoCallUI({
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const historyRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const pendingTranscriptRef = useRef<string>("");
   const moodConfig = MOOD_CONFIG[mood];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     setSpeechSupported(
-      !!((window as any).SpeechRecognition || (window as any).webkitSpeechRecognition)
+      Boolean(getSpeechRecognition())
     );
     navigator.permissions?.query({ name: "microphone" as PermissionName }).then((status) => {
       setMicPermission(status.state);
@@ -91,11 +98,11 @@ export function AiVideoCallUI({
     if (!ttsEnabled || !thomasSpeech) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(thomasSpeech);
-    utterance.lang = "de-CH";
+    utterance.lang = SWISS_LOCALES[customerOnly ? "de" : lang];
     utterance.rate = 0.95;
     utterance.pitch = 1;
     window.speechSynthesis.speak(utterance);
-  }, [thomasSpeech, ttsEnabled, isLoading]);
+  }, [thomasSpeech, ttsEnabled, isLoading, lang, customerOnly]);
 
   useEffect(() => {
     if (historyRef.current) {
@@ -115,10 +122,9 @@ export function AiVideoCallUI({
 
     setSpeechError(null);
 
-    const SpeechRec =
-      (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+    const SpeechRec = getSpeechRecognition();
     if (!SpeechRec) {
-      setSpeechError("Spracherkennung wird von diesem Browser nicht unterstützt (Chrome empfohlen).");
+      setSpeechError(t.speechRecognition.unsupported);
       return;
     }
 
@@ -126,19 +132,19 @@ export function AiVideoCallUI({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((t) => t.stop());
     } catch {
-      setSpeechError("Mikrofon-Zugriff verweigert – bitte in den Browser-Einstellungen erlauben.");
+      setSpeechError(t.speechRecognition.denied);
       return;
     }
 
     const recognition = new SpeechRec();
-    recognition.lang = "de-DE";
+    recognition.lang = customerOnly || lang === "de" ? "de-DE" : SWISS_LOCALES[lang];
     recognition.interimResults = false;
     recognition.continuous = false;
     recognition.maxAlternatives = 1;
 
     recognition.onstart = () => setIsListening(true);
 
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
       const capped = text.slice(0, 500);
       setInput(capped);
@@ -151,15 +157,15 @@ export function AiVideoCallUI({
       // Text bleibt im Eingabefeld – User sendet manuell per Enter oder Button
     };
 
-    recognition.onerror = (event: any) => {
+    recognition.onerror = (event) => {
       console.error("Sprachfehler:", event.error);
       const msgs: Record<string, string> = {
-        "not-allowed": "Mikrofon-Zugriff verweigert – bitte in den Browser-Einstellungen erlauben.",
-        "no-speech": "Kein Ton erkannt – bitte nochmals versuchen.",
-        "network": "Netzwerkfehler bei der Spracherkennung.",
-        "audio-capture": "Kein Mikrofon gefunden.",
+        "not-allowed": t.speechRecognition.denied,
+        "no-speech": t.speechRecognition.noSpeech,
+        "network": t.speechRecognition.network,
+        "audio-capture": t.speechRecognition.noMicrophone,
       };
-      setSpeechError(msgs[event.error] ?? `Fehler: ${event.error}`);
+      setSpeechError(msgs[event.error] ?? `${t.speechRecognition.error}: ${event.error}`);
       setIsListening(false);
       pendingTranscriptRef.current = "";
     };
@@ -168,7 +174,7 @@ export function AiVideoCallUI({
       recognition.start();
       recognitionRef.current = recognition;
     } catch (e) {
-      setSpeechError(`Spracherkennung konnte nicht gestartet werden: ${e instanceof Error ? e.message : String(e)}`);
+      setSpeechError(`${t.speechRecognition.startFailed}: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -216,7 +222,7 @@ export function AiVideoCallUI({
                 )}
               >
                 {msg.role === "thomas" && (
-                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">Thomas</p>
+                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">{customerOnly ? "Kunde" : "Thomas"}</p>
                 )}
                 <p className="leading-relaxed">{msg.content}</p>
                 {msg.score !== undefined && (
@@ -230,7 +236,7 @@ export function AiVideoCallUI({
           {isLoading && (
             <div className="flex justify-start">
               <div className="flex items-center gap-1.5 rounded-xl bg-gray-700 px-3 py-2 text-xs text-gray-400">
-                <span>tippt</span>
+                <span>{t.videoCall.typing}</span>
                 {[0, 150, 300].map((d) => (
                   <span
                     key={d}
@@ -254,7 +260,7 @@ export function AiVideoCallUI({
         }}
       >
         {/* Mood indicator – top left */}
-        <div className="absolute left-4 top-4 z-10 flex max-w-[200px] flex-col gap-0.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+        {!customerOnly && <div className="absolute left-4 top-4 z-10 flex max-w-[200px] flex-col gap-0.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-1.5">
             <span className="text-base leading-none">{moodConfig.icon}</span>
             <span className={cn("text-xs font-semibold", moodConfig.color)}>
@@ -264,10 +270,10 @@ export function AiVideoCallUI({
           {moodReason && (
             <p className="text-[10px] leading-tight text-gray-400">{moodReason}</p>
           )}
-        </div>
+        </div>}
 
         {/* Live score – top right */}
-        {liveScore !== null && (
+        {!customerOnly && liveScore !== null && (
           <div
             className={cn(
               "absolute right-4 top-4 z-10 flex flex-col items-center rounded-xl border bg-black/40 px-3 py-2 backdrop-blur-sm",
@@ -280,7 +286,7 @@ export function AiVideoCallUI({
             <p className={cn("text-xl font-bold tabular-nums", scoreColor(liveScore))}>
               {liveScore}%
             </p>
-            <p className="text-[9px] text-gray-500">{exchangeCount} Austausch{exchangeCount !== 1 ? "e" : ""}</p>
+            <p className="text-[9px] text-gray-500">{exchangeCount} {exchangeCount === 1 ? t.videoCall.exchange : t.videoCall.exchanges}</p>
           </div>
         )}
 
@@ -297,7 +303,7 @@ export function AiVideoCallUI({
           >
             {isLoading ? (
               <div className="flex items-center gap-2 text-gray-500">
-                <span className="text-sm">Thomas tippt</span>
+                <span className="text-sm">{t.videoCall.customerTyping}</span>
                 {[0, 150, 300].map((d) => (
                   <span
                     key={d}
@@ -327,7 +333,7 @@ export function AiVideoCallUI({
         {/* Input area – above control bar */}
         <div className="absolute bottom-20 left-0 right-0 z-10 space-y-2 px-4 pr-20">
           {/* Hints toggle + banner */}
-          <div className="flex items-start justify-between gap-3">
+          {!customerOnly && <div className="flex items-start justify-between gap-3">
             {showHints && currentHint ? (
               <div className="flex flex-1 items-start gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-3 py-2">
                 <span className="shrink-0 text-sm">💡</span>
@@ -341,9 +347,9 @@ export function AiVideoCallUI({
               className="flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-[11px] text-gray-300 transition-colors hover:bg-white/20"
             >
               <Lightbulb size={11} />
-              Hints {showHints ? "an" : "aus"}
+              {showHints ? t.videoCall.hintsOn : t.videoCall.hintsOff}
             </button>
-          </div>
+          </div>}
 
           {/* Speech error */}
           {speechError && (
@@ -372,7 +378,7 @@ export function AiVideoCallUI({
                 onKeyDown={handleKeyDown}
                 disabled={isLoading}
                 rows={3}
-                placeholder="Was sagst du als Berater? Schreibe natürlich wie in einem echten Gespräch..."
+                placeholder={t.videoCall.inputPlaceholder}
                 className={cn(
                   "w-full resize-none rounded-xl bg-white/95 px-4 py-3 pb-6 text-sm text-gray-900 placeholder-gray-400 shadow-lg outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-60",
                   inputError && "ring-2 ring-red-500"
@@ -385,7 +391,7 @@ export function AiVideoCallUI({
             <button
               onClick={handleSend}
               disabled={isLoading}
-              aria-label="Senden"
+              aria-label={t.videoCall.send}
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-500 text-white shadow-lg transition-all hover:bg-green-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ArrowUp size={20} />
@@ -393,7 +399,7 @@ export function AiVideoCallUI({
           </div>
 
           <p className="text-center text-[11px] text-gray-600">
-            💡 Tipp: Sei professionell aber menschlich · Enter zum Senden
+            {t.videoCall.inputTip}
           </p>
         </div>
 
@@ -403,7 +409,7 @@ export function AiVideoCallUI({
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
               ML
             </div>
-            <p className="text-[9px] text-gray-400">Max Lernender</p>
+            <p className="text-[9px] text-gray-400">{t.videoCall.learner}</p>
           </div>
         </div>
 
@@ -414,7 +420,7 @@ export function AiVideoCallUI({
             <button
               onClick={toggleListening}
               disabled={isLoading || !speechSupported}
-              aria-label={isListening ? "Aufnahme stoppen" : "Spracheingabe starten"}
+              aria-label={isListening ? t.speechRecognition.stopRecording : t.speechRecognition.startRecording}
               className={cn(
                 "relative flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors",
                 isListening
@@ -430,13 +436,13 @@ export function AiVideoCallUI({
               {isListening ? <MicOff size={18} /> : <Mic size={18} />}
             </button>
             {micPermission === "denied" && (
-              <span className="text-[8px] text-red-400">Blockiert</span>
+              <span className="text-[8px] text-red-400">{t.videoCall.micBlocked}</span>
             )}
             {micPermission === "granted" && !isListening && (
-              <span className="text-[8px] text-green-400">Bereit</span>
+              <span className="text-[8px] text-green-400">{t.videoCall.micReady}</span>
             )}
             {isListening && (
-              <span className="text-[8px] text-red-300 animate-pulse">Aufnahme…</span>
+              <span className="text-[8px] text-red-300 animate-pulse">{t.videoCall.recording}</span>
             )}
           </div>
 
@@ -446,7 +452,7 @@ export function AiVideoCallUI({
               if (ttsEnabled && typeof window !== "undefined") window.speechSynthesis?.cancel();
               setTtsEnabled((v) => !v);
             }}
-            aria-label={ttsEnabled ? "Stimme ausschalten" : "Stimme einschalten"}
+            aria-label={ttsEnabled ? t.videoCall.voiceOff : t.videoCall.voiceOn}
             className={cn(
               "flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors",
               ttsEnabled ? "bg-blue-600 hover:bg-blue-700" : "bg-white/10 hover:bg-white/20"
@@ -457,14 +463,14 @@ export function AiVideoCallUI({
 
           <button
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-            aria-label="Kamera"
+            aria-label={t.videoCall.camera}
           >
             <Video size={18} />
           </button>
           <button
             onClick={onEndCall}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white transition-colors hover:bg-red-700"
-            aria-label="Gespräch beenden"
+            aria-label={t.videoCall.endCall}
           >
             <Phone size={18} className="rotate-[135deg]" />
           </button>

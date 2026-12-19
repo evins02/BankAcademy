@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { StickyNote } from "lucide-react";
+import { ScenarioNoteButton } from "@/components/shared/ScenarioNoteButton";
 import { MW_LEVELS, type MwCase, type OptionKey } from "@/lib/mahnwesen";
-import { getNotes } from "@/lib/notesData";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface CaseCardProps {
@@ -29,35 +27,16 @@ export function CaseCard({
   onOpenNote,
 }: CaseCardProps) {
   const { t } = useLanguage();
-  const [hasNote, setHasNote] = useState(false);
   const levelConfig = MW_LEVELS.find((l) => l.level === mwCase.level)!;
-
-  useEffect(() => {
-    const notes = getNotes();
-    setHasNote(!!notes[`mahnwesen-${mwCase.id}`]?.content?.trim());
-  }, [mwCase.id]);
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
           <Badge variant={levelConfig.badgeVariant}>
             Level {mwCase.level} – {levelConfig.label}
           </Badge>
-          <button
-            onClick={onOpenNote}
-            className={cn(
-              "flex items-center gap-1 rounded-lg border px-2 py-1 text-xs transition-colors",
-              hasNote
-                ? "border-amber-300 bg-amber-50 text-amber-700"
-                : "border-border text-text-secondary hover:border-primary/40 hover:text-primary"
-            )}
-            title="Notiz"
-            aria-label="Notiz öffnen"
-          >
-            <StickyNote size={11} />
-            {hasNote ? t.scenarioChrome.noteLabel : null}
-          </button>
+          <ScenarioNoteButton scenarioId={`mahnwesen-${mwCase.id}`} onClick={onOpenNote} />
           <span className="text-xs text-text-secondary">
             {t.scenarioChrome.fallCounter.replace("{n}", String(caseIndex + 1)).replace("{total}", String(total))}
           </span>

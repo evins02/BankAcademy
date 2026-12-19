@@ -1,5 +1,7 @@
 "use client";
 
+import { MANDATE_TRANSFER_SCENARIO } from "@/lib/mandate-transfer-simulation";
+import { useLanguage } from "@/context/LanguageContext";
 import { useState, useCallback } from "react";
 import { PracticeBriefingScreen, type BriefingCustomer, type DifficultyOption } from "./PracticeBriefingScreen";
 import { AiVideoCallUI } from "./AiVideoCallUI";
@@ -16,6 +18,7 @@ type View = "briefing" | "conversation" | "results";
 
 interface PracticeSimulationPageProps {
   apiEndpoint: string;
+  scenario?: typeof MANDATE_TRANSFER_SCENARIO;
   openings: Record<Difficulty, string[]>;
   customer: BriefingCustomer;
   difficulties: DifficultyOption[];
@@ -33,7 +36,9 @@ function calcScores(messages: ConversationMessage[]): AiScores {
   return { professionalism, bankingKnowledge, customerOrientation, overall };
 }
 
-export function PracticeSimulationPage({ apiEndpoint, openings, customer, difficulties }: PracticeSimulationPageProps) {
+export function PracticeSimulationPage({ apiEndpoint, scenario, openings, customer, difficulties }: PracticeSimulationPageProps) {
+  const { lang } = useLanguage();
+  const isMandateTransfer = scenario === MANDATE_TRANSFER_SCENARIO;
   const [view, setView] = useState<View>("briefing");
   const [difficulty, setDifficulty] = useState<Difficulty>("fortgeschritten");
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -80,7 +85,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
         const res = await fetch(apiEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next, difficulty }),
+          body: JSON.stringify({ messages: next, difficulty, lang, scenario }),
         });
         if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
@@ -136,7 +141,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
         setIsLoading(false);
       }
     },
-    [isLoading, messages, difficulty, apiEndpoint]
+    [isLoading, messages, difficulty, lang, apiEndpoint, scenario]
   );
 
   const handleRetry = useCallback(() => {
@@ -171,6 +176,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
     return (
       <AiResultsScreen
         messages={messages}
+        mandateTransfer={isMandateTransfer}
         scores={calcScores(messages)}
         finalFeedback={finalFeedback}
         difficulty={difficulty}
@@ -185,6 +191,7 @@ export function PracticeSimulationPage({ apiEndpoint, openings, customer, diffic
   return (
     <AiVideoCallUI
       messages={messages}
+      customerOnly={isMandateTransfer}
       thomasSpeech={lastThomas?.content ?? ""}
       mood={currentMood}
       moodReason={currentMoodReason}

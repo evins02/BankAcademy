@@ -24,6 +24,7 @@ export interface AiScores {
 
 interface AiResultsScreenProps {
   messages: ConversationMessage[];
+  mandateTransfer?: boolean;
   scores: AiScores;
   finalFeedback: FinalFeedback | null;
   difficulty: Difficulty;
@@ -99,6 +100,7 @@ const DIFF_NEXT: Record<Difficulty, Difficulty> = {
 
 export function AiResultsScreen({
   messages,
+  mandateTransfer = false,
   scores,
   finalFeedback,
   difficulty,
@@ -123,7 +125,7 @@ export function AiResultsScreen({
       <div className="w-full max-w-xl space-y-5 pb-8">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-bold text-text-primary">
-            Gesprächsauswertung – Thomas Kowalski
+            {mandateTransfer ? "Gesprächsauswertung – Vermögensverwaltung" : "Gesprächsauswertung – Thomas Kowalski"}
           </h2>
           <AiBadge />
         </div>
@@ -161,7 +163,7 @@ export function AiResultsScreen({
         )}
 
         {/* Thomas's verdict */}
-        {finalFeedback && (
+        {!mandateTransfer && finalFeedback && (
           <div className="rounded-DEFAULT bg-surface p-5 shadow-card">
             {/* Quote */}
             <blockquote className="mb-4 border-l-4 border-primary pl-4">
@@ -267,7 +269,7 @@ export function AiResultsScreen({
                   <div className="mb-1 flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                       {msg.role === "thomas"
-                        ? `Thomas ${msg.mood ? MOOD_ICON[msg.mood] : ""}`
+                        ? `${mandateTransfer ? "Kunde" : "Thomas"} ${msg.mood ? MOOD_ICON[msg.mood] : ""}`
                         : "Sie (Berater/in)"}
                     </p>
                     {msg.score !== undefined && (
@@ -293,7 +295,7 @@ export function AiResultsScreen({
         </div>
 
         {/* Musterlösung */}
-        {studentMessages.length > 0 && (
+        {!mandateTransfer && studentMessages.length > 0 && (
           <div className="overflow-hidden rounded-DEFAULT bg-surface shadow-card">
             <button
               onClick={() => setShowMusterloesung((v) => !v)}

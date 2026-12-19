@@ -134,7 +134,7 @@ export function KycRunner() {
       setIsMcqSecondAttempt(false);
       setView("playing");
     }
-  }, [selectedOption, currentScenario, sessionResults, isLastScenario, activeLevel, lückentextAnswer, offeneFrageAnswer, isMcqSecondAttempt]);
+  }, [selectedOption, currentScenario, sessionResults, isLastScenario, activeLevel, lückentextAnswer, isMcqSecondAttempt]);
 
   const handleRetry = useCallback(() => {
     setScenarioIndex(0);

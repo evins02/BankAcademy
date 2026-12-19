@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
+import { frenchKycForm } from "@/lib/translations/kyc-form";
 import { useState, useCallback, useRef, useEffect } from "react";
 import SignaturePad from "signature_pad";
 import { ChevronDown, ChevronUp, User, AlertTriangle } from "lucide-react";
@@ -70,7 +72,7 @@ function SectionHeader({ num, title }: { num: string; title: string }) {
 }
 
 // ── Visum-Berater signature canvas (signature_pad) ─────────────────────────
-function VisumBeraterCanvas() {
+function VisumBeraterCanvas({ translate }: { translate: (text: string) => string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const padRef = useRef<SignaturePad | null>(null);
 
@@ -111,7 +113,7 @@ function VisumBeraterCanvas() {
       <button
         type="button"
         onClick={clear}
-        title="Unterschrift löschen"
+        title={translate("Unterschrift löschen")}
         style={{
           position: "absolute",
           bottom: 4,
@@ -133,7 +135,7 @@ function VisumBeraterCanvas() {
 }
 
 // ── Formular A (official document with drawable Visum Berater) ──────────────
-function FormularADocument() {
+function FormularADocument({ translate }: { translate: (text: string) => string }) {
   const today = new Date().toLocaleDateString("de-CH", {
     day: "2-digit",
     month: "2-digit",
@@ -156,16 +158,16 @@ function FormularADocument() {
       >
         <div>
           <p className="font-bold tracking-wide" style={{ fontSize: 15 }}>
-            FORMULAR A
+            {translate("FORMULAR A")}
           </p>
           <p className="text-xs mt-0.5" style={{ color: "#4b5563" }}>
-            Feststellung des wirtschaftlich Berechtigten – VSB 20 Art. 4
+            {translate("Feststellung des wirtschaftlich Berechtigten – VSB 20 Art. 4")}
           </p>
         </div>
         <div className="text-right shrink-0 ml-4">
           <p className="text-xs font-bold" style={{ color: "#374151" }}>MUSTERBANK AG</p>
           <p className="mt-0.5" style={{ fontSize: 10, color: "#6b7280" }}>
-            Formular-Nr. VSB20-A / 2024
+            {translate("Formular-Nr. VSB20-A / 2024")}
           </p>
         </div>
       </div>
@@ -176,12 +178,12 @@ function FormularADocument() {
           className="font-bold uppercase mb-3"
           style={{ fontSize: 10, letterSpacing: "0.08em", color: "#6b7280" }}
         >
-          1. Angaben zum Kontoinhaber
+          {translate("1. Angaben zum Kontoinhaber")}
         </p>
         <div className="grid grid-cols-2 gap-x-8 gap-y-3">
           <div>
             <p style={{ fontSize: 10, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Name / Vorname
+              {translate("Name / Vorname")}
             </p>
             <p
               className="font-medium mt-0.5 pb-1"
@@ -192,7 +194,7 @@ function FormularADocument() {
           </div>
           <div>
             <p style={{ fontSize: 10, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Geburtsdatum
+              {translate("Geburtsdatum")}
             </p>
             <p
               className="font-medium mt-0.5 pb-1"
@@ -203,7 +205,7 @@ function FormularADocument() {
           </div>
           <div className="col-span-2">
             <p style={{ fontSize: 10, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Wohnadresse
+              {translate("Wohnadresse")}
             </p>
             <p
               className="font-medium mt-0.5 pb-1"
@@ -221,7 +223,7 @@ function FormularADocument() {
           className="font-bold uppercase mb-3"
           style={{ fontSize: 10, letterSpacing: "0.08em", color: "#6b7280" }}
         >
-          2. Wirtschaftlich Berechtigte Person
+          {translate("2. Wirtschaftlich Berechtigte Person")}
         </p>
         <div className="space-y-2.5">
           <div className="flex items-start gap-3">
@@ -232,7 +234,7 @@ function FormularADocument() {
               <span style={{ color: "#fff", fontSize: 10, fontWeight: 700, lineHeight: 1 }}>✓</span>
             </div>
             <span style={{ fontSize: 13, color: "#111" }}>
-              Der Kontoinhaber ist gleichzeitig die wirtschaftlich berechtigte Person.
+              {translate("Der Kontoinhaber ist gleichzeitig die wirtschaftlich berechtigte Person.")}
             </span>
           </div>
           <div className="flex items-start gap-3">
@@ -241,7 +243,7 @@ function FormularADocument() {
               style={{ width: 16, height: 16, border: "1px solid #d1d5db" }}
             />
             <span style={{ fontSize: 13, color: "#9ca3af" }}>
-              Die wirtschaftlich berechtigte Person ist eine Drittperson:{" "}
+              {translate("Die wirtschaftlich berechtigte Person ist eine Drittperson:")}{" "}
               <span
                 className="inline-block"
                 style={{ width: 120, borderBottom: "1px solid #d1d5db", verticalAlign: "bottom" }}
@@ -257,14 +259,10 @@ function FormularADocument() {
           className="font-bold uppercase mb-2"
           style={{ fontSize: 10, letterSpacing: "0.08em", color: "#6b7280" }}
         >
-          3. Erklärung des Kontoinhabers
+          {translate("3. Erklärung des Kontoinhabers")}
         </p>
         <p style={{ fontSize: 11, color: "#4b5563", lineHeight: 1.6 }}>
-          Ich bestätige hiermit die Richtigkeit der obenstehenden Angaben. Ich bin mir bewusst,
-          dass die Bank gestützt auf das Geldwäschereigesetz (GwG) und die Vereinbarung über die
-          Standesregeln zur Sorgfaltspflicht (VSB 20) zur Feststellung des wirtschaftlich
-          Berechtigten verpflichtet ist. Ich verpflichte mich, der Bank Änderungen unverzüglich
-          mitzuteilen (VSB 20 Art. 7).
+          {translate("Ich bestätige hiermit die Richtigkeit der obenstehenden Angaben. Ich bin mir bewusst, dass die Bank gestützt auf das Geldwäschereigesetz (GwG) und die Vereinbarung über die Standesregeln zur Sorgfaltspflicht (VSB 20) zur Feststellung des wirtschaftlich Berechtigten verpflichtet ist. Ich verpflichte mich, der Bank Änderungen unverzüglich mitzuteilen (VSB 20 Art. 7).")}
         </p>
       </div>
 
@@ -274,7 +272,7 @@ function FormularADocument() {
           {/* LEFT – Unterschrift Kunde (pre-made signature) */}
           <div>
             <p style={{ fontSize: 10, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }} className="mb-1.5">
-              Unterschrift Kunde
+              {translate("Unterschrift Kunde")}
             </p>
             <div style={{ height: 52, borderBottom: "1px solid #d1d5db", paddingTop: 4 }}>
               <svg viewBox="0 0 210 44" width="210" height="44" aria-label="T. Kowalski">
@@ -291,17 +289,17 @@ function FormularADocument() {
               </svg>
             </div>
             <p className="mt-2" style={{ fontSize: 11, color: "#4b5563" }}>
-              Ort, Datum: Zürich, {today}
+              {translate("Ort, Datum: Zürich,")} {today}
             </p>
           </div>
           {/* RIGHT – Visum Berater (drawable canvas) */}
           <div>
             <p style={{ fontSize: 10, color: "#9ca3af", textTransform: "uppercase", letterSpacing: "0.06em" }} className="mb-1.5">
-              Visum Berater
+              {translate("Visum Berater")}
             </p>
-            <VisumBeraterCanvas />
+            <VisumBeraterCanvas translate={translate} />
             <p className="mt-2" style={{ fontSize: 11, color: "#4b5563" }}>
-              Datum: {today}
+              {translate("Datum:")} {today}
             </p>
           </div>
         </div>
@@ -323,6 +321,8 @@ interface KycFormCardProps {
 }
 
 export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps) {
+  const { lang } = useLanguage();
+  const translate = (text: string) => lang === "fr" ? (frenchKycForm[text] ?? text) : text;
   const [dossierOpen, setDossierOpen] = useState(true);
   const [form, setForm] = useState<KycFormData>(EMPTY_FORM);
   const [visumGesetzt, setVisumGesetzt] = useState(false);
@@ -403,16 +403,15 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
         <div className="flex items-start gap-3 rounded-DEFAULT border border-amber-200 bg-amber-50 p-4">
           <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-semibold text-amber-800">Demo-Modus</p>
+            <p className="text-sm font-semibold text-amber-800">{translate("Demo-Modus")}</p>
             <p className="text-sm text-amber-700 mt-0.5">
-              Kein API-Key konfiguriert. Du kannst das Formular trotzdem ausfüllen – die Auswertung
-              erfolgt mit einem Beispiel-Ergebnis.{" "}
+              {translate("Kein API-Key konfiguriert. Du kannst das Formular trotzdem ausfüllen – die Auswertung erfolgt mit einem Beispiel-Ergebnis.")}{" "}
               <button
                 type="button"
                 onClick={fillDemo}
                 className="underline font-semibold hover:text-amber-900"
               >
-                Demo-Daten einfügen
+                {translate("Demo-Daten einfügen")}
               </button>
             </p>
           </div>
@@ -434,9 +433,9 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
               TK
             </div>
             <div className="text-left">
-              <p className="text-sm font-bold text-text-primary">Kundendossier – Thomas Kowalski</p>
+              <p className="text-sm font-bold text-text-primary">{translate("Kundendossier – Thomas Kowalski")}</p>
               <p className="text-xs text-text-secondary">
-                Ihr nächster Kunde betritt die Filiale. Er möchte ein Privatkonto eröffnen.
+                {translate("Ihr nächster Kunde betritt die Filiale. Er möchte ein Privatkonto eröffnen.")}
               </p>
             </div>
           </div>
@@ -456,9 +455,9 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
                   style={{ borderRight: i % 3 === 2 ? "none" : undefined }}
                 >
                   <p className="text-xs font-semibold text-text-secondary uppercase tracking-wide mb-0.5">
-                    {item.label}
+                    {translate(item.label)}
                   </p>
-                  <p className="text-sm text-text-primary font-medium">{item.value}</p>
+                  <p className="text-sm text-text-primary font-medium">{translate(item.value)}</p>
                 </div>
               ))}
             </div>
@@ -473,22 +472,22 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
           className="px-6 py-5 border-b border-border"
           style={{ background: "var(--primary, #0D1B4B)" }}
         >
-          <p className="text-base font-bold text-white">KYC Formular – Neueröffnung Privatkonto</p>
-          <p className="text-sm text-white/65 mt-0.5">Bitte alle Pflichtfelder vollständig ausfüllen</p>
+          <p className="text-base font-bold text-white">{translate("KYC Formular – Neueröffnung Privatkonto")}</p>
+          <p className="text-sm text-white/65 mt-0.5">{translate("Bitte alle Pflichtfelder vollständig ausfüllen")}</p>
         </div>
 
         {/* Section 1 */}
-        <SectionHeader num="1" title="Zur Person" />
+        <SectionHeader num="1" title={translate("Zur Person")} />
         <div className="px-6">
-          <FieldRow label="Name, Vorname" required>
+          <FieldRow label={translate("Name, Vorname")} required>
             <input
               className={inputCls}
-              placeholder="Nachname Vorname"
+              placeholder={translate("Nachname Vorname")}
               value={form.name}
               onChange={(e) => set("name", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Geburtsdatum" required>
+          <FieldRow label={translate("Geburtsdatum")} required>
             <input
               type="date"
               className={inputCls}
@@ -496,44 +495,44 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
               onChange={(e) => set("geburtsdatum", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Nationalität" required>
+          <FieldRow label={translate("Nationalität")} required>
             <input
               className={inputCls}
-              placeholder="Nationalität"
+              placeholder={translate("Nationalität")}
               value={form.nationalitaet}
               onChange={(e) => set("nationalitaet", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Wohnsitz / Adresse" required>
+          <FieldRow label={translate("Wohnsitz / Adresse")} required>
             <input
               className={inputCls}
-              placeholder="Strasse Nr, PLZ Ort"
+              placeholder={translate("Strasse Nr, PLZ Ort")}
               value={form.wohnsitz}
               onChange={(e) => set("wohnsitz", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Ausweis Typ" required>
+          <FieldRow label={translate("Ausweis Typ")} required>
             <select
               className={selectCls}
               value={form.ausweisTyp}
               onChange={(e) => set("ausweisTyp", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Schweizer Pass</option>
-              <option>Identitätskarte</option>
-              <option>Ausländischer Reisepass</option>
-              <option>Ausländische ID</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Schweizer Pass">{translate("Schweizer Pass")}</option>
+              <option value="Identitätskarte">{translate("Identitätskarte")}</option>
+              <option value="Ausländischer Reisepass">{translate("Ausländischer Reisepass")}</option>
+              <option value="Ausländische ID">{translate("Ausländische ID")}</option>
             </select>
           </FieldRow>
-          <FieldRow label="Ausweis Nummer" required>
+          <FieldRow label={translate("Ausweis Nummer")} required>
             <input
               className={inputCls}
-              placeholder="Ausweisnummer"
+              placeholder={translate("Ausweisnummer")}
               value={form.ausweisNummer}
               onChange={(e) => set("ausweisNummer", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Ausweis gültig bis" required>
+          <FieldRow label={translate("Ausweis gültig bis")} required>
             <input
               type="date"
               className={inputCls}
@@ -541,99 +540,99 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
               onChange={(e) => set("ausweisGueltigBis", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Aufenthaltsbewilligung">
+          <FieldRow label={translate("Aufenthaltsbewilligung")}>
             <select
               className={selectCls}
               value={form.aufenthaltsbewilligung}
               onChange={(e) => set("aufenthaltsbewilligung", e.target.value)}
             >
-              <option value="">— keine / nicht zutreffend —</option>
-              <option>Ausweis B</option>
-              <option>Ausweis C</option>
-              <option>Ausweis L</option>
-              <option>Ausweis G</option>
+              <option value="">{translate("— keine / nicht zutreffend —")}</option>
+              <option value="Ausweis B">{translate("Ausweis B")}</option>
+              <option value="Ausweis C">{translate("Ausweis C")}</option>
+              <option value="Ausweis L">{translate("Ausweis L")}</option>
+              <option value="Ausweis G">{translate("Ausweis G")}</option>
             </select>
           </FieldRow>
         </div>
 
         {/* Section 2 */}
-        <SectionHeader num="2" title="Beruflich" />
+        <SectionHeader num="2" title={translate("Beruflich")} />
         <div className="px-6">
-          <FieldRow label="Beruf / Funktion" required>
+          <FieldRow label={translate("Beruf / Funktion")} required>
             <input
               className={inputCls}
-              placeholder="Berufsbezeichnung"
+              placeholder={translate("Berufsbezeichnung")}
               value={form.beruf}
               onChange={(e) => set("beruf", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Arbeitgeber / Firma" required>
+          <FieldRow label={translate("Arbeitgeber / Firma")} required>
             <input
               className={inputCls}
-              placeholder="Firma / Arbeitgebername"
+              placeholder={translate("Firma / Arbeitgebername")}
               value={form.arbeitgeber}
               onChange={(e) => set("arbeitgeber", e.target.value)}
             />
           </FieldRow>
-          <FieldRow label="Beschäftigungsgrad" required>
+          <FieldRow label={translate("Beschäftigungsgrad")} required>
             <select
               className={selectCls}
               value={form.beschaeftigungsgrad}
               onChange={(e) => set("beschaeftigungsgrad", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
+              <option value="">{translate("— bitte wählen —")}</option>
               <option>100%</option>
               <option>80%</option>
               <option>60%</option>
               <option>50%</option>
-              <option>andere</option>
+              <option value="andere">{translate("andere")}</option>
             </select>
           </FieldRow>
         </div>
 
         {/* Section 3 */}
-        <SectionHeader num="3" title="Finanziell" />
+        <SectionHeader num="3" title={translate("Finanziell")} />
         <div className="px-6">
-          <FieldRow label="Jahreseinkommen (Netto)" required>
+          <FieldRow label={translate("Jahreseinkommen (Netto)")} required>
             <div className="relative">
               <span className="absolute left-3 top-2 text-sm text-text-secondary">CHF</span>
               <input
                 className={inputCls + " pl-10"}
-                placeholder="Betrag in CHF"
+                placeholder={translate("Betrag in CHF")}
                 value={form.jahreseinkommen}
                 onChange={(e) => set("jahreseinkommen", e.target.value)}
               />
             </div>
           </FieldRow>
-          <FieldRow label="Vermögen (ca.)" required>
+          <FieldRow label={translate("Vermögen (ca.)")} required>
             <div className="relative">
               <span className="absolute left-3 top-2 text-sm text-text-secondary">CHF</span>
               <input
                 className={inputCls + " pl-10"}
-                placeholder="Betrag in CHF"
+                placeholder={translate("Betrag in CHF")}
                 value={form.vermoegen}
                 onChange={(e) => set("vermoegen", e.target.value)}
               />
             </div>
           </FieldRow>
-          <FieldRow label="Herkunft der Mittel" required>
+          <FieldRow label={translate("Herkunft der Mittel")} required>
             <select
               className={selectCls}
               value={form.herkunftMittel}
               onChange={(e) => set("herkunftMittel", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Lohn</option>
-              <option>Ersparnisse</option>
-              <option>Erbschaft</option>
-              <option>Schenkung</option>
-              <option>Andere</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Lohn">{translate("Lohn")}</option>
+              <option value="Ersparnisse">{translate("Ersparnisse")}</option>
+              <option value="Erbschaft">{translate("Erbschaft")}</option>
+              <option value="Schenkung">{translate("Schenkung")}</option>
+              <option value="Andere">{translate("Andere")}</option>
             </select>
           </FieldRow>
-          <FieldRow label="Andere Bankbeziehungen">
+          <FieldRow label={translate("Andere Bankbeziehungen")}>
             <input
               className={inputCls}
-              placeholder="z.B. keine / Bank A, Bank B"
+              placeholder={translate("z.B. keine / Bank A, Bank B")}
               value={form.andereBankbeziehungen}
               onChange={(e) => set("andereBankbeziehungen", e.target.value)}
             />
@@ -641,22 +640,22 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
         </div>
 
         {/* Section 4 */}
-        <SectionHeader num="4" title="Familiär" />
+        <SectionHeader num="4" title={translate("Familiär")} />
         <div className="px-6">
-          <FieldRow label="Zivilstand" required>
+          <FieldRow label={translate("Zivilstand")} required>
             <select
               className={selectCls}
               value={form.zivilstand}
               onChange={(e) => set("zivilstand", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Ledig</option>
-              <option>Verheiratet</option>
-              <option>Geschieden</option>
-              <option>Verwitwet</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Ledig">{translate("Ledig")}</option>
+              <option value="Verheiratet">{translate("Verheiratet")}</option>
+              <option value="Geschieden">{translate("Geschieden")}</option>
+              <option value="Verwitwet">{translate("Verwitwet")}</option>
             </select>
           </FieldRow>
-          <FieldRow label="Anzahl Kinder">
+          <FieldRow label={translate("Anzahl Kinder")}>
             <input
               type="number"
               min="0"
@@ -670,56 +669,56 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
         </div>
 
         {/* Section 5 */}
-        <SectionHeader num="5" title="Compliance" />
+        <SectionHeader num="5" title={translate("Compliance")} />
         <div className="px-6">
-          <FieldRow label="Wirtschaftlich Berechtigter" required>
+          <FieldRow label={translate("Wirtschaftlich Berechtigter")} required>
             <select
               className={selectCls}
               value={form.wirtschaftlichBerechtigter}
               onChange={(e) => set("wirtschaftlichBerechtigter", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Identisch mit Kontoinhaber</option>
-              <option>Dritte Person</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Identisch mit Kontoinhaber">{translate("Identisch mit Kontoinhaber")}</option>
+              <option value="Dritte Person">{translate("Dritte Person")}</option>
             </select>
           </FieldRow>
 
           {form.wirtschaftlichBerechtigter === "Dritte Person" && (
-            <FieldRow label="WiBe Name (Dritte)" required>
+            <FieldRow label={translate("WiBe Name (Dritte)")} required>
               <input
                 className={inputCls}
-                placeholder="Name der wirtschaftlich berechtigten Person"
+                placeholder={translate("Name der wirtschaftlich berechtigten Person")}
                 value={form.wibeName}
                 onChange={(e) => set("wibeName", e.target.value)}
               />
             </FieldRow>
           )}
 
-          <FieldRow label="PEP Status" required>
+          <FieldRow label={translate("PEP Status")} required>
             <select
               className={selectCls}
               value={form.pepStatus}
               onChange={(e) => set("pepStatus", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Nein</option>
-              <option>Ja – selbst</option>
-              <option>Ja – Familienangehöriger</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Nein">{translate("Nein")}</option>
+              <option value="Ja – selbst">{translate("Ja – selbst")}</option>
+              <option value="Ja – Familienangehöriger">{translate("Ja – Familienangehöriger")}</option>
             </select>
           </FieldRow>
 
           {form.pepStatus.startsWith("Ja") && (
-            <FieldRow label="PEP Erklärung" required>
+            <FieldRow label={translate("PEP Erklärung")} required>
               <input
                 className={inputCls}
-                placeholder="Funktion / Position beschreiben"
+                placeholder={translate("Funktion / Position beschreiben")}
                 value={form.pepErklaerung}
                 onChange={(e) => set("pepErklaerung", e.target.value)}
               />
             </FieldRow>
           )}
 
-          <FieldRow label="Zweck Geschäftsbeziehung" required>
+          <FieldRow label={translate("Zweck Geschäftsbeziehung")} required>
             <div className="flex flex-wrap gap-2 pt-1">
               {["Lohnkonto", "Sparkonto", "Zahlungsverkehr", "Geschäftskonto", "Andere"].map(
                 (opt) => (
@@ -741,87 +740,86 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
                       onChange={() => toggleZweck(opt)}
                       className="accent-primary"
                     />
-                    <span className="text-text-primary">{opt}</span>
+                    <span className="text-text-primary">{translate(opt)}</span>
                   </label>
                 )
               )}
             </div>
           </FieldRow>
 
-          <FieldRow label="Art Geschäftsbeziehung" required>
+          <FieldRow label={translate("Art Geschäftsbeziehung")} required>
             <select
               className={selectCls}
               value={form.artGeschaeftsbeziehung}
               onChange={(e) => set("artGeschaeftsbeziehung", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Einfache Bankbeziehung</option>
-              <option>Beratungsmandat</option>
-              <option>Verwaltungsmandat</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Einfache Bankbeziehung">{translate("Einfache Bankbeziehung")}</option>
+              <option value="Beratungsmandat">{translate("Beratungsmandat")}</option>
+              <option value="Verwaltungsmandat">{translate("Verwaltungsmandat")}</option>
             </select>
           </FieldRow>
         </div>
 
         {/* Section 6 – Formular A */}
-        <SectionHeader num="6" title="Formular A – Wirtschaftlich Berechtigter (VSB 20)" />
+        <SectionHeader num="6" title={translate("Formular A – Wirtschaftlich Berechtigter (VSB 20)")} />
         <div className="px-6 py-5">
-          <FormularADocument />
+          <FormularADocument translate={translate} />
           <p className="text-xs text-text-secondary mt-3 flex items-start gap-1.5">
             <span className="shrink-0">ℹ️</span>
             <span>
-              Dieses Dokument wurde vom Kunden ausgefüllt und vorgelegt. Prüfen Sie alle Angaben
-              sorgfältig auf Übereinstimmung mit dem Gespräch und dem vorgelegten Ausweis.
+              {translate("Dieses Dokument wurde vom Kunden ausgefüllt und vorgelegt. Prüfen Sie alle Angaben sorgfältig auf Übereinstimmung mit dem Gespräch und dem vorgelegten Ausweis.")}
             </span>
           </p>
         </div>
 
         {/* Section 7 */}
-        <SectionHeader num="7" title="Dokumente & Steuerstatus" />
+        <SectionHeader num="7" title={translate("Dokumente & Steuerstatus")} />
         <div className="px-6">
-          <FieldRow label="US-Person (FATCA)" required>
+          <FieldRow label={translate("US-Person (FATCA)")} required>
             <select
               className={selectCls}
               value={form.usPerson}
               onChange={(e) => set("usPerson", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Nein</option>
-              <option>Ja</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Nein">{translate("Nein")}</option>
+              <option value="Ja">{translate("Ja")}</option>
             </select>
           </FieldRow>
 
           {form.usPerson === "Ja" && (
-            <FieldRow label="US Steuernummer (TIN)" required>
+            <FieldRow label={translate("US Steuernummer (TIN)")} required>
               <input
                 className={inputCls}
-                placeholder="Steuernummer eingeben"
+                placeholder={translate("Steuernummer eingeben")}
                 value={form.usTin}
                 onChange={(e) => set("usTin", e.target.value)}
               />
             </FieldRow>
           )}
 
-          <FieldRow label="Geburtsort USA" required>
+          <FieldRow label={translate("Geburtsort USA")} required>
             <select
               className={selectCls}
               value={form.geburtsorUSA}
               onChange={(e) => set("geburtsorUSA", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Nein</option>
-              <option>Ja</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Nein">{translate("Nein")}</option>
+              <option value="Ja">{translate("Ja")}</option>
             </select>
           </FieldRow>
 
-          <FieldRow label="Greencard Inhaber" required>
+          <FieldRow label={translate("Greencard Inhaber")} required>
             <select
               className={selectCls}
               value={form.greencardInhaber}
               onChange={(e) => set("greencardInhaber", e.target.value)}
             >
-              <option value="">— bitte wählen —</option>
-              <option>Nein</option>
-              <option>Ja</option>
+              <option value="">{translate("— bitte wählen —")}</option>
+              <option value="Nein">{translate("Nein")}</option>
+              <option value="Ja">{translate("Ja")}</option>
             </select>
           </FieldRow>
         </div>
@@ -842,10 +840,10 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
               }}
             >
               <p className="text-sm font-bold text-text-primary">
-                Abschlusskontrolle – Pflichtbestätigungen
+                {translate("Abschlusskontrolle – Pflichtbestätigungen")}
               </p>
               <p className="text-xs text-text-secondary mt-0.5">
-                Alle Punkte müssen vor dem Einreichen bestätigt sein.
+                {translate("Alle Punkte müssen vor dem Einreichen bestätigt sein.")}
               </p>
             </div>
             <div className="px-5 py-4 space-y-4 bg-surface">
@@ -882,8 +880,8 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
                       className="mt-0.5 accent-primary w-4 h-4 shrink-0"
                     />
                     <div>
-                      <span className="text-sm font-medium text-text-primary">{item.label}</span>
-                      <p className="text-xs text-text-secondary mt-0.5">{item.note}</p>
+                      <span className="text-sm font-medium text-text-primary">{translate(item.label)}</span>
+                      <p className="text-xs text-text-secondary mt-0.5">{translate(item.note)}</p>
                     </div>
                   </label>
                 ))}
@@ -898,10 +896,10 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
                 />
                 <div>
                   <span className="text-sm font-medium text-text-primary">
-                    Unterschrift Kunde vorhanden und geprüft
+                    {translate("Unterschrift Kunde vorhanden und geprüft")}
                   </span>
                   <p className="text-xs text-text-secondary mt-0.5">
-                    Originalunterschrift auf Formular A sichtbar und geprüft
+                    {translate("Originalunterschrift auf Formular A sichtbar und geprüft")}
                   </p>
                 </div>
               </label>
@@ -914,10 +912,10 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
                 />
                 <div>
                   <span className="text-sm font-medium text-text-primary">
-                    Visum Berater gesetzt
+                    {translate("Visum Berater gesetzt")}
                   </span>
                   <p className="text-xs text-text-secondary mt-0.5">
-                    Ihre Unterschrift als Berater im Formular A (Feld rechts oben)
+                    {translate("Ihre Unterschrift als Berater im Formular A (Feld rechts oben)")}
                   </p>
                 </div>
               </label>
@@ -928,7 +926,7 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
         {/* Footer */}
         <div className="px-6 py-5 border-t border-border flex items-center justify-between gap-4">
           <p className="text-xs text-text-secondary">
-            * Pflichtfelder · Rechtsgrundlage: VSB 20 · GwG Art. 3-5
+            {translate("* Pflichtfelder · Rechtsgrundlage: VSB 20 · GwG Art. 3-5")}
           </p>
           <div className="shrink-0 flex flex-col items-end gap-1.5">
             <Button
@@ -936,13 +934,13 @@ export function KycFormCard({ onSubmit, isDemo, hideDossier }: KycFormCardProps)
               variant="primary"
               className="min-w-40"
               disabled={!allChecked}
-              title={!allChecked ? "Bitte alle Pflichtbestätigungen anhaken" : undefined}
+              title={!allChecked ? translate("Bitte alle Pflichtbestätigungen anhaken") : undefined}
             >
-              KYC abschliessen →
+              {translate("KYC abschliessen →")}
             </Button>
             {!allChecked && (
               <p className="text-xs text-amber-600">
-                Bitte alle Pflichtbestätigungen anhaken
+                {translate("Bitte alle Pflichtbestätigungen anhaken")}
               </p>
             )}
           </div>
