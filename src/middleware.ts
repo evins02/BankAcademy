@@ -39,9 +39,14 @@ export default clerkMiddleware(async (auth, req) => {
     return;
   }
 
-  // Require access code to have been validated
-  const approved = (sessionClaims as Record<string, unknown> & { publicMetadata?: { approved?: boolean } })
-    ?.publicMetadata?.approved;
+  // Require access code to have been validated.
+  // Check cookie first (set immediately after code entry) as a fallback for when
+  // Clerk's JWT hasn't refreshed yet to include the updated publicMetadata.
+  const accessCookie = req.cookies.get("bankacademy_access")?.value;
+  const approved =
+    accessCookie === "1" ||
+    (sessionClaims as Record<string, unknown> & { publicMetadata?: { approved?: boolean } })
+      ?.publicMetadata?.approved;
 
   if (!approved) {
     return NextResponse.redirect(new URL("/code-eingabe", req.url));
