@@ -17,6 +17,7 @@ const MOOD_CONFIG: Record<Mood, { icon: string; label: string; color: string }> 
 
 interface AiVideoCallUIProps {
   messages: ConversationMessage[];
+  customerOnly?: boolean;
   thomasSpeech: string;
   mood: Mood;
   moodReason: string;
@@ -44,6 +45,7 @@ function scoreBorder(s: number) {
 
 export function AiVideoCallUI({
   messages,
+  customerOnly = false,
   thomasSpeech,
   mood,
   moodReason,
@@ -96,11 +98,11 @@ export function AiVideoCallUI({
     if (!ttsEnabled || !thomasSpeech) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(thomasSpeech);
-    utterance.lang = SWISS_LOCALES[lang];
+    utterance.lang = SWISS_LOCALES[customerOnly ? "de" : lang];
     utterance.rate = 0.95;
     utterance.pitch = 1;
     window.speechSynthesis.speak(utterance);
-  }, [thomasSpeech, ttsEnabled, isLoading, lang]);
+  }, [thomasSpeech, ttsEnabled, isLoading, lang, customerOnly]);
 
   useEffect(() => {
     if (historyRef.current) {
@@ -135,7 +137,7 @@ export function AiVideoCallUI({
     }
 
     const recognition = new SpeechRec();
-    recognition.lang = lang === "de" ? "de-DE" : SWISS_LOCALES[lang];
+    recognition.lang = customerOnly || lang === "de" ? "de-DE" : SWISS_LOCALES[lang];
     recognition.interimResults = false;
     recognition.continuous = false;
     recognition.maxAlternatives = 1;
@@ -220,7 +222,7 @@ export function AiVideoCallUI({
                 )}
               >
                 {msg.role === "thomas" && (
-                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">Thomas</p>
+                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">{customerOnly ? "Kunde" : "Thomas"}</p>
                 )}
                 <p className="leading-relaxed">{msg.content}</p>
                 {msg.score !== undefined && (
@@ -258,7 +260,7 @@ export function AiVideoCallUI({
         }}
       >
         {/* Mood indicator – top left */}
-        <div className="absolute left-4 top-4 z-10 flex max-w-[200px] flex-col gap-0.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
+        {!customerOnly && <div className="absolute left-4 top-4 z-10 flex max-w-[200px] flex-col gap-0.5 rounded-xl bg-white/10 px-3 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-1.5">
             <span className="text-base leading-none">{moodConfig.icon}</span>
             <span className={cn("text-xs font-semibold", moodConfig.color)}>
@@ -268,10 +270,10 @@ export function AiVideoCallUI({
           {moodReason && (
             <p className="text-[10px] leading-tight text-gray-400">{moodReason}</p>
           )}
-        </div>
+        </div>}
 
         {/* Live score – top right */}
-        {liveScore !== null && (
+        {!customerOnly && liveScore !== null && (
           <div
             className={cn(
               "absolute right-4 top-4 z-10 flex flex-col items-center rounded-xl border bg-black/40 px-3 py-2 backdrop-blur-sm",
@@ -331,7 +333,7 @@ export function AiVideoCallUI({
         {/* Input area – above control bar */}
         <div className="absolute bottom-20 left-0 right-0 z-10 space-y-2 px-4 pr-20">
           {/* Hints toggle + banner */}
-          <div className="flex items-start justify-between gap-3">
+          {!customerOnly && <div className="flex items-start justify-between gap-3">
             {showHints && currentHint ? (
               <div className="flex flex-1 items-start gap-2 rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-3 py-2">
                 <span className="shrink-0 text-sm">💡</span>
@@ -347,7 +349,7 @@ export function AiVideoCallUI({
               <Lightbulb size={11} />
               {showHints ? t.videoCall.hintsOn : t.videoCall.hintsOff}
             </button>
-          </div>
+          </div>}
 
           {/* Speech error */}
           {speechError && (
