@@ -24,14 +24,13 @@ export default function CodeEingabePage() {
 
       const data = await res.json();
 
-      if (res.status === 429) {
-        setError(data.error ?? "Zu viele Versuche. Bitte warten.");
+      if (!res.ok) {
+        setError(data.error ?? "Die Freigabe konnte nicht geprüft werden. Bitte versuche es erneut.");
         return;
       }
 
       if (data.valid) {
-        // Hard navigation: forces Clerk to reload the session token with new publicMetadata
-        window.location.href = "/dashboard";
+        window.location.replace("/dashboard");
       } else {
         setError("Ungültiger Code. Bitte überprüfe die Eingabe.");
         setCode("");

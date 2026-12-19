@@ -1,4 +1,4 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { clerkClient, clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
@@ -39,18 +39,24 @@ export default clerkMiddleware(async (auth, req) => {
     return;
   }
 
-  // Require access code to have been validated.
-  // Check cookie first (set immediately after code entry) as a fallback for when
-  // Clerk's JWT hasn't refreshed yet to include the updated publicMetadata.
-  const accessCookie = req.cookies.get("bankacademy_access")?.value;
-  const approved =
-    accessCookie === "1" ||
-    (sessionClaims as Record<string, unknown> & { publicMetadata?: { approved?: boolean } })
-      ?.publicMetadata?.approved;
+  const metadata = sessionClaims?.publicMetadata as { approved?: boolean } | undefined;
+  if (metadata?.approved === true) return;
 
-  if (!approved) {
-    return NextResponse.redirect(new URL("/code-eingabe", req.url));
+  // Clerk session tokens can lag behind a metadata update or omit this claim.
+  // Read the server-side approval before redirecting an authenticated user.
+  try {
+    const client = await clerkClient();
+    const user = await client.users.getUser(userId);
+    if (user.publicMetadata.approved === true) return;
+  } catch (error) {
+    console.error("Unable to check Clerk access approval", error);
+    return new NextResponse("Die Zugangsfreigabe kann gerade nicht geprüft werden. Bitte versuche es erneut.", {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    });
   }
+
+  return NextResponse.redirect(new URL("/code-eingabe", req.url));
 });
 
 export const config = {

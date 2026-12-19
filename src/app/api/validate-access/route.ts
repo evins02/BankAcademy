@@ -30,17 +30,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: false });
   }
 
-  // Set Clerk publicMetadata.approved on the current user (if logged in)
   try {
     const { userId } = await auth();
-    if (userId) {
-      const client = await clerkClient();
-      await client.users.updateUserMetadata(userId, {
-        publicMetadata: { approved: true },
-      });
+    if (!userId) {
+      return NextResponse.json(
+        { valid: false, error: "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an." },
+        { status: 401 }
+      );
     }
-  } catch {
-    // Non-fatal: metadata update failed, cookie fallback still works
+
+    const client = await clerkClient();
+    await client.users.updateUserMetadata(userId, {
+      publicMetadata: { approved: true },
+    });
+  } catch (error) {
+    console.error("Unable to save Clerk access approval", error);
+    return NextResponse.json(
+      { valid: false, error: "Die Freigabe konnte nicht gespeichert werden. Bitte versuche es erneut." },
+      { status: 503 }
+    );
   }
 
   const res = NextResponse.json({ valid: true });
