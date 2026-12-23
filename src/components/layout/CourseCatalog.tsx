@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, BookOpen, MessageSquare } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { useLanguage } from "@/context/LanguageContext";
 import { NAV_GROUPS } from "@/lib/constants";
@@ -44,11 +45,17 @@ export function CourseCatalog({ topicHref, developer = false }: { topicHref?: st
               <ul className="grid gap-3 sm:grid-cols-2">
                 {topic.cases.filter((entry) => developer || !entry.planned).map((entry) => (
                   <li key={entry.href}>
-                    <Link href={entry.href} className="block h-full rounded-xl border border-border bg-surface p-4 hover:border-primary focus-visible:outline-primary">
-                      <span className="block font-semibold">{t.navItems[entry.label] ?? entry.label}</span>
-                      <span className="mt-1 block text-sm text-text-secondary">
-                        {entry.planned ? t.catalog.planned : entry.format === "simulation" ? t.catalog.simulation : t.catalog.exercise}
+                    <Link href={entry.href} className="group flex h-full items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-sm transition-colors hover:border-primary focus-visible:outline-primary sm:p-5">
+                      <span className="rounded-lg bg-primary-light p-2 text-primary" aria-hidden="true">
+                        {entry.format === "simulation" ? <MessageSquare size={18} /> : <BookOpen size={18} />}
                       </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{t.navItems[entry.label] ?? entry.label}</span>
+                        <span className="mt-1 block text-sm text-text-secondary">
+                          {entry.planned ? t.catalog.planned : entry.format === "simulation" ? t.catalog.simulation : t.catalog.exercise}
+                        </span>
+                      </span>
+                      <ArrowRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-text-secondary group-hover:text-primary" />
                     </Link>
                   </li>
                 ))}

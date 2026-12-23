@@ -1,8 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { MANDATE_TRANSFER_TITLE } from "@/lib/mandate-transfer-simulation";
 import { Header } from "@/components/layout/Header";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { useLanguage } from "@/context/LanguageContext";
@@ -93,16 +90,10 @@ export default function JahresgespraechAnlagePage() {
         items={[
           { label: t.navItems["Dashboard"], href: "/dashboard" },
           { label: t.navGroups["Practice"] },
-          { label: t.navItems["Privatkundenberater"] },
-          { label: t.navSections["Anlageberatung"] },
+          { label: t.navItems["Anlageberatung & Vermögensverwaltung"], href: "/practice/anlagen" },
           { label: t.navItems["Jahresgespräch"] },
         ]}
       />
-      <div className="px-6 pt-4">
-        <Button asChild variant="secondary">
-          <Link href="/practice/privatkunde/schwieriges-gespraech/teiluebertrag">{MANDATE_TRANSFER_TITLE}</Link>
-        </Button>
-      </div>
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-chat"
         annualReview

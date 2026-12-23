@@ -199,9 +199,9 @@ export function AiVideoCallUI({
   const exchangeCount = messages.filter((m) => m.role === "thomas" && m.score !== undefined).length;
 
   return (
-    <div className="flex flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:flex-row">
       {/* ── Left: conversation history ── */}
-      <div className="flex w-64 shrink-0 flex-col border-r border-white/10 bg-[#111111]">
+      <div className="flex max-h-[26%] min-h-0 shrink-0 flex-col border-r lg:max-h-none lg:w-60 xl:w-64 border-white/10 bg-[#111111]">
         <div className="border-b border-white/10 px-3 py-2">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
             Gesprächsverlauf
@@ -252,7 +252,7 @@ export function AiVideoCallUI({
 
       {/* ── Right: video area with background ── */}
       <div
-        className="relative flex flex-1 flex-col overflow-hidden text-white"
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto text-white"
         style={{
           backgroundImage: "url('https://raw.githubusercontent.com/evins02/BankAcademy/main/public/bankacademy_kyc_final.svg')",
           backgroundSize: "cover",
@@ -292,8 +292,7 @@ export function AiVideoCallUI({
 
         {/* Speech bubble – absolutely positioned above customer's head */}
         <div
-          className="absolute left-1/2 z-10 w-full max-w-sm -translate-x-1/2 px-4"
-          style={{ top: "17%" }}
+          className="relative z-10 mx-auto mb-auto mt-20 w-full max-w-sm px-4 pb-5"
         >
           <div
             className={cn(
@@ -331,7 +330,7 @@ export function AiVideoCallUI({
         </div>
 
         {/* Input area – above control bar */}
-        <div className="absolute bottom-20 left-0 right-0 z-10 space-y-2 px-4 pr-20">
+        <div className="relative z-10 space-y-2 bg-black/50 px-3 py-2 sm:px-4 lg:pr-24">
           {/* Hints toggle + banner */}
           {!customerOnly && <div className="flex items-start justify-between gap-3">
             {showHints && currentHint ? (
@@ -404,7 +403,7 @@ export function AiVideoCallUI({
         </div>
 
         {/* Self-view */}
-        <div className="absolute bottom-20 right-4 z-10">
+        <div className="absolute bottom-20 right-4 z-10 hidden lg:block">
           <div className="flex h-20 w-16 flex-col items-center justify-center gap-1 rounded-xl bg-gray-800 shadow-lg ring-2 ring-white/10">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
               ML
@@ -414,7 +413,7 @@ export function AiVideoCallUI({
         </div>
 
         {/* Control bar */}
-        <div className="absolute bottom-0 left-0 right-0 z-10 flex items-center justify-center gap-5 border-t border-white/10 bg-[#111111]/95 px-6 py-3 backdrop-blur-sm">
+        <div className="relative z-10 flex shrink-0 items-center justify-center gap-4 sm:gap-5 border-t border-white/10 bg-[#111111]/95 px-6 py-3 backdrop-blur-sm">
           {/* Mic button */}
           <div className="flex flex-col items-center gap-0.5">
             <button
