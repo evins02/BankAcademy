@@ -1,3 +1,4 @@
+import { PRACTICE_TOPICS } from "@/lib/practice-catalog";
 import type { NavGroup, Scenario } from "@/types";
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -171,75 +172,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Practice",
     requiredRoles: ["mitarbeiter"],
-    items: [
-      {
-        label: "Privatkundenberater",
-        icon: "Briefcase",
-        abteilungen: ["privatkunde", "anlagekunde"],
-        sections: [
-          {
-            label: "Anlageberatung",
-            items: [
-              { label: "Jahresgespräch", href: "/practice/privatkunde/schwieriges-gespraech" },
-              { label: "Neues Anlegerprofil", href: "/practice/privatkunde/anlage/anlegerprofil" },
-              { label: "ESG-Anfrage", href: "/practice/privatkunde/anlage/esg" },
-            ],
-          },
-          {
-            label: "Hypotheken",
-            items: [
-              { label: "Ablösung Fremdbank", href: "/practice/privatkunde/hypothek/abloesung" },
-              { label: "Erstfinanzierung", href: "/practice/privatkunde/hypothek/erstfinanzierung" },
-            ],
-          },
-          {
-            label: "Konten & Vorsorge",
-            items: [
-              { label: "Kontoeröffnung", href: "/privatkunde/basis/simulation-kontoeröffnung" },
-              { label: "3a Beratung", href: "/practice/privatkunde/vorsorge/3a" },
-            ],
-          },
-        ],
-      },
-      {
-        label: "Firmenkundenberater",
-        icon: "Building2",
-        abteilungen: ["firmenkunde"],
-        sections: [
-          {
-            label: "",
-            items: [
-              { label: "Bald verfügbar", href: "/practice/firmenkunde" },
-            ],
-          },
-        ],
-      },
-      {
-        label: "Operations",
-        icon: "Settings2",
-        abteilungen: ["backoffice", "kreditgeschaeft", "credit-office"],
-        sections: [
-          {
-            label: "",
-            items: [
-              { label: "Bald verfügbar", href: "/practice/operations" },
-            ],
-          },
-        ],
-      },
-      {
-        label: "Certify",
-        icon: "Award",
-        sections: [
-          {
-            label: "",
-            items: [
-              { label: "Bald verfügbar", href: "/practice/certify" },
-            ],
-          },
-        ],
-      },
-    ],
+    items: PRACTICE_TOPICS.filter((topic) => topic.cases.some((entry) => !entry.planned))
+      .map(({ label, href, icon, abteilungen }) => ({ label, href, icon, abteilungen })),
   },
 ];
 

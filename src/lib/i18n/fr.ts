@@ -1,6 +1,24 @@
 import type { de } from "./de";
 
 export const fr: typeof de = {
+  catalog: {
+    allCourses: "Tous les parcours",
+    preview: "Tester la vue",
+    allViews: "Navigation complète",
+    department: "Service",
+    allDepartments: "Tous les services",
+    planned: "Bientôt disponible",
+    simulation: "Jeu de rôle avec IA",
+    exercise: "Exercice pratique",
+    departments: {
+      "privatkunde": "Clientèle privée",
+      "firmenkunde": "Clientèle entreprises",
+      "anlagekunde": "Placements",
+      "backoffice": "Back-office",
+      "kreditgeschaeft": "Opérations de crédit",
+      "credit-office": "Credit Office",
+    },
+  },
   sidebar: {
     search: "Rechercher…",
     noResults: "Aucun résultat",
@@ -80,6 +98,10 @@ export const fr: typeof de = {
     error: "Erreur",
   },
   navItems: {
+    "Anlageberatung & Vermögensverwaltung": "Conseil en placement et gestion de fortune",
+    "Hypotheken & Finanzierung": "Hypothèques et financement",
+    "Banking Operations & Kreditabwicklung": "Opérations bancaires et traitement des crédits",
+    "Zwei Millionen gehen. Was bleibt?": "Deux millions s’en vont. Que reste-t-il ?",
     "Dashboard": "Tableau de bord",
     "Statistiken": "Statistiques",
     "Badges": "Badges",

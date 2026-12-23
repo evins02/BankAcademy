@@ -1,4 +1,22 @@
 export const de = {
+  catalog: {
+    allCourses: "Alle Lehrgänge",
+    preview: "Ansicht testen",
+    allViews: "Vollständige Navigation",
+    department: "Abteilung",
+    allDepartments: "Alle Abteilungen",
+    planned: "Bald verfügbar",
+    simulation: "KI-Rollenspiel",
+    exercise: "Praxisübung",
+    departments: {
+      "privatkunde": "Privatkunden",
+      "firmenkunde": "Firmenkunden",
+      "anlagekunde": "Anlagekunden",
+      "backoffice": "Backoffice",
+      "kreditgeschaeft": "Credit Operations",
+      "credit-office": "Credit Office",
+    },
+  },
   sidebar: {
     search: "Suchen…",
     noResults: "Keine Ergebnisse",
@@ -78,6 +96,10 @@ export const de = {
     error: "Fehler",
   },
   navItems: {
+    "Anlageberatung & Vermögensverwaltung": "Anlageberatung & Vermögensverwaltung",
+    "Hypotheken & Finanzierung": "Hypotheken & Finanzierung",
+    "Banking Operations & Kreditabwicklung": "Banking Operations & Kreditabwicklung",
+    "Zwei Millionen gehen. Was bleibt?": "Zwei Millionen gehen. Was bleibt?",
     "Dashboard": "Dashboard",
     "Statistiken": "Statistiken",
     "Badges": "Badges",

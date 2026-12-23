@@ -1,5 +1,7 @@
 import { AppShell } from "@/components/layout/AppShell";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  return <AppShell>{children}</AppShell>;
+import { hasDeveloperAccess } from "@/lib/developer-access";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  return <AppShell developer={await hasDeveloperAccess()}>{children}</AppShell>;
 }

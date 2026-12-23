@@ -40,7 +40,7 @@ import { BankingLabLogo } from "@/components/shared/BankingLabLogo";
 import { useGlossar } from "@/context/GlossarContext";
 import { useMobileMenu } from "@/context/MobileMenuContext";
 import { useLanguage } from "@/context/LanguageContext";
-import type { NavItem } from "@/types";
+import type { NavGroup, NavItem } from "@/types";
 
 const ICONS: Record<string, LucideIcon> = {
   User,
@@ -85,9 +85,9 @@ function isChildActive(item: NavItem, pathname: string): boolean {
   return false;
 }
 
-function flatNavLinks(): { label: string; href: string }[] {
+function flatNavLinks(groups: NavGroup[]): { label: string; href: string }[] {
   const links: { label: string; href: string }[] = [];
-  for (const group of NAV_GROUPS) {
+  for (const group of groups) {
     for (const item of group.items) {
       if (item.href) links.push({ label: item.label, href: item.href });
       if (item.sections) {
@@ -102,13 +102,15 @@ function flatNavLinks(): { label: string; href: string }[] {
   return links;
 }
 
-export function Sidebar() {
+export function Sidebar({ developer }: { developer: boolean }) {
   const pathname = usePathname();
   const { open: openGlossar } = useGlossar();
   const { closeMobile } = useMobileMenu();
   const { user, isLoaded } = useUser();
   const { t } = useLanguage();
   const [profile, setProfile] = useState<UserProfile>({});
+  const [preview, setPreview] = useState("all");
+  const [previewDepartment, setPreviewDepartment] = useState("");
   const [search, setSearch] = useState("");
   const [collapsed, setCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -147,11 +149,15 @@ export function Sidebar() {
     });
   }
 
-  const { lehrjahr, abteilung } = profile;
+  const previewActive = developer && preview !== "all";
+  const lehrjahr = previewActive ? preview : profile.lehrjahr;
+  const abteilung = previewActive ? previewDepartment : profile.abteilung;
   const hasLoadedUser = isLoaded && Boolean(user);
   const visibleGroups = useMemo(() => {
     const apprenticeYears = new Set(["lj1", "lj2", "lj3"]);
     const showAllDepartments = !abteilung || abteilung === "keine";
+
+    if (developer && !previewActive) return NAV_GROUPS;
 
     return NAV_GROUPS
       .filter((group) => {
@@ -168,7 +174,7 @@ export function Sidebar() {
         ),
       }))
       .filter((group) => group.items.length > 0);
-  }, [hasLoadedUser, lehrjahr, abteilung]);
+  }, [hasLoadedUser, lehrjahr, abteilung, developer, previewActive]);
 
   const [openItems, setOpenItems] = useState<Set<string>>(() => {
     const open = new Set<string>();
@@ -205,7 +211,7 @@ export function Sidebar() {
 
   const searchResults =
     search.trim().length > 0
-      ? flatNavLinks().filter((l) => l.label.toLowerCase().includes(search.toLowerCase()))
+      ? flatNavLinks(visibleGroups).filter((l) => l.label.toLowerCase().includes(search.toLowerCase()))
       : [];
 
   const effectiveCollapsed = isMobile ? false : collapsed;
@@ -294,6 +300,34 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-2 py-3">
+        {developer && (
+          <div className="mb-4 space-y-2 px-1">
+            <Link href="/lehrgaenge" className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm font-semibold text-primary hover:bg-background" title={t.catalog.allCourses}>
+              <Layers size={16} className="shrink-0" />
+              {!effectiveCollapsed && t.catalog.allCourses}
+            </Link>
+            {!effectiveCollapsed && (
+              <>
+                <label className="block text-xs text-text-secondary">
+                  {t.catalog.preview}
+                  <select value={preview} onChange={(event) => setPreview(event.target.value)} className="mt-1 w-full rounded border border-border bg-surface p-1.5 text-text-primary">
+                    <option value="all">{t.catalog.allViews}</option>
+                    {["lj1", "lj2", "lj3", "mitarbeiter"].map((year) => <option key={year} value={year}>{t.lehrjahre[year] ?? year}</option>)}
+                  </select>
+                </label>
+                {previewActive && (
+                  <label className="block text-xs text-text-secondary">
+                    {t.catalog.department}
+                    <select value={previewDepartment} onChange={(event) => setPreviewDepartment(event.target.value)} className="mt-1 w-full rounded border border-border bg-surface p-1.5 text-text-primary">
+                      <option value="">{t.catalog.allDepartments}</option>
+                      {Object.entries(t.catalog.departments).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
+          </div>
+        )}
         {visibleGroups.map((group) => (
           <div key={group.label} className="mb-4">
             {!effectiveCollapsed && (

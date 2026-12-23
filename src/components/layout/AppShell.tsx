@@ -46,7 +46,7 @@ function ProfileLoader() {
   return null;
 }
 
-function AppShellInner({ children }: { children: React.ReactNode }) {
+function AppShellInner({ children, developer }: { children: React.ReactNode; developer: boolean }) {
   const { focusMode } = useFocusMode();
   const { mobileOpen, closeMobile } = useMobileMenu();
 
@@ -68,7 +68,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
             mobileOpen ? "fixed inset-y-0 left-0 z-50 flex" : "hidden md:flex",
           ].join(" ")}
         >
-          <Sidebar />
+          <Sidebar developer={developer} />
         </div>
       )}
 
@@ -79,7 +79,7 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, developer }: { children: React.ReactNode; developer: boolean }) {
   return (
     <GlossarProvider>
       <FocusModeProvider>
@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ProfileLoader />
           <ThemeApplier />
           <NavigationProgress />
-          <AppShellInner>{children}</AppShellInner>
+          <AppShellInner developer={developer}>{children}</AppShellInner>
           <GlossarDrawer />
         </MobileMenuProvider>
       </FocusModeProvider>
