@@ -105,6 +105,7 @@ export default function JahresgespraechAnlagePage() {
       </div>
       <PracticeSimulationPage
         apiEndpoint="/api/simulation/practice-chat"
+        annualReview
         openings={lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS}
         customer={CUSTOMER}
         difficulties={DIFFICULTIES}

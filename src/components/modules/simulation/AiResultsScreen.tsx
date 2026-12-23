@@ -25,6 +25,7 @@ export interface AiScores {
 interface AiResultsScreenProps {
   messages: ConversationMessage[];
   mandateTransfer?: boolean;
+  annualReview?: boolean;
   scores: AiScores;
   finalFeedback: FinalFeedback | null;
   difficulty: Difficulty;
@@ -101,6 +102,7 @@ const DIFF_NEXT: Record<Difficulty, Difficulty> = {
 export function AiResultsScreen({
   messages,
   mandateTransfer = false,
+  annualReview = false,
   scores,
   finalFeedback,
   difficulty,
@@ -200,7 +202,25 @@ export function AiResultsScreen({
         )}
 
         {/* Strengths & improvements */}
-        {finalFeedback && (
+        {annualReview && finalFeedback?.annualReview?.strength && (
+          <section className="rounded-DEFAULT bg-surface p-4 shadow-card">
+            <h3 className="mb-2 text-sm font-semibold text-primary">Das hat gut funktioniert</h3>
+            <blockquote className="mb-2 border-l-2 border-primary pl-3 text-sm text-text-secondary">
+              «{finalFeedback.annualReview.strength.excerpt}»
+            </blockquote>
+            <p className="text-sm text-text-primary">{finalFeedback.annualReview.strength.explanation}</p>
+          </section>
+        )}
+        {annualReview && finalFeedback?.annualReview?.improvement && (
+          <section className="rounded-DEFAULT bg-surface p-4 shadow-card">
+            <h3 className="mb-2 text-sm font-semibold text-amber-700">Das kannst du beim nächsten Mal besser machen</h3>
+            <p className="mb-2 text-sm text-text-primary">{finalFeedback.annualReview.improvement.explanation}</p>
+            <p className="text-sm text-text-primary">
+              <strong>Formulierungsvorschlag</strong>{" · "}{finalFeedback.annualReview.improvement.suggestion}
+            </p>
+          </section>
+        )}
+        {!annualReview && finalFeedback && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-DEFAULT bg-surface p-4 shadow-card">
               <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-primary">

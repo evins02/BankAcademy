@@ -1,3 +1,4 @@
+import { annualReviewFeedbackInstruction, validateAnnualReviewFeedback } from "@/lib/annual-review-feedback";
 import { MANDATE_TRANSFER_PROMPT, MANDATE_TRANSFER_SCENARIO } from "@/lib/mandate-transfer-simulation";
 import { generatedTextInstruction } from "@/lib/i18n/generated-text";
 import Anthropic from "@anthropic-ai/sdk";
@@ -116,7 +117,7 @@ export async function POST(req: Request) {
 
   const systemPrompt = isMandateTransfer
     ? MANDATE_TRANSFER_PROMPT
-    : BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + generatedTextInstruction(lang);
+    : BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + annualReviewFeedbackInstruction + generatedTextInstruction(lang);
   const mapped = messages
     .filter((m) => m.content && m.content.toString().trim() !== "")
     .map((m) => ({
@@ -177,6 +178,10 @@ export async function POST(req: Request) {
           .some((m) => /steiner/i.test(m.content));
         if (greetedByName && /begrüss|mit namen|namentlich/i.test(data.hint ?? "")) {
           data.hint = null;
+        }
+
+        if (!isMandateTransfer && data.conversationComplete === true && data.finalFeedback) {
+          data.finalFeedback.annualReview = validateAnnualReviewFeedback(data.finalFeedback.annualReview, messages);
         }
 
         send(data);

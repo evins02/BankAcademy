@@ -1,3 +1,5 @@
+import type { AnnualReviewFeedback } from "@/lib/annual-review-feedback";
+
 export type Mood = "positive" | "neutral" | "negative";
 export type Difficulty = "einsteiger" | "fortgeschritten" | "challenge";
 
@@ -18,6 +20,7 @@ export interface ConversationMessage {
 }
 
 export interface FinalFeedback {
+  annualReview?: AnnualReviewFeedback;
   overallScore: number;
   summary: string;
   strengths: string[];
