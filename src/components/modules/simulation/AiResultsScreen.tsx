@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
+import { INVESTMENT_ADVICE_HREF } from "@/lib/practice-catalog";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -110,6 +113,8 @@ export function AiResultsScreen({
   onIncreaseDifficulty,
   onNext,
 }: AiResultsScreenProps) {
+  const { t } = useLanguage();
+  const returnToInvestmentAdvice = annualReview || mandateTransfer;
   const [showTranscript, setShowTranscript] = useState(false);
   const [showMusterloesung, setShowMusterloesung] = useState(false);
 
@@ -379,24 +384,23 @@ export function AiResultsScreen({
         )}
 
         {/* Action buttons */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Button onClick={onRetry} variant="secondary" className="w-full">
             <RefreshCw size={14} />
             Nochmal versuchen
           </Button>
-          {canIncrease ? (
+          {canIncrease && (
             <Button onClick={onIncreaseDifficulty} variant="secondary" className="w-full">
               <TrendingUp size={14} />
               Schwierigkeit erhöhen
             </Button>
-          ) : (
-            <Button onClick={onNext} className="w-full">
-              Nächste Simulation
-              <ChevronRight size={14} />
-            </Button>
           )}
-          {canIncrease && (
-            <Button onClick={onNext} className="col-span-2 w-full">
+          {returnToInvestmentAdvice ? (
+            <Button asChild className={cn("w-full", canIncrease && "sm:col-span-2")}>
+              <Link href={INVESTMENT_ADVICE_HREF}>{t.catalog.backToInvestmentAdvice}</Link>
+            </Button>
+          ) : (
+            <Button onClick={onNext} className={cn("w-full", canIncrease && "sm:col-span-2")}>
               Nächste Simulation
               <ChevronRight size={14} />
             </Button>

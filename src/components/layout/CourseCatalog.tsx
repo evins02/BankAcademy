@@ -54,6 +54,7 @@ export function CourseCatalog({ topicHref, developer = false }: { topicHref?: st
                         <span className="mt-1 block text-sm text-text-secondary">
                           {entry.planned ? t.catalog.planned : entry.format === "simulation" ? t.catalog.simulation : t.catalog.exercise}
                         </span>
+                        {entry.learningGoal && <span className="mt-2 block text-sm text-text-primary">{t.catalog[entry.learningGoal]}</span>}
                       </span>
                       <ArrowRight size={16} aria-hidden="true" className="mt-2 shrink-0 text-text-secondary group-hover:text-primary" />
                     </Link>

@@ -1,20 +1,22 @@
 import { MANDATE_TRANSFER_TITLE } from "@/lib/mandate-transfer-simulation";
 
+export const INVESTMENT_ADVICE_HREF = "/practice/anlagen";
+
 interface PracticeTopic {
   label: string;
   href: string;
   icon: string;
   abteilungen?: string[];
-  cases: { label: string; href: string; format?: "simulation" | "exercise"; planned?: true }[];
+  cases: { label: string; href: string; format?: "simulation" | "exercise"; planned?: true; learningGoal?: "annualReviewGoal" | "mandateTransferGoal" }[];
 }
 
 export const PRACTICE_TOPICS: PracticeTopic[] = [
   {
-    label: "Anlageberatung & Vermögensverwaltung", href: "/practice/anlagen", icon: "TrendingUp",
+    label: "Anlageberatung & Vermögensverwaltung", href: INVESTMENT_ADVICE_HREF, icon: "TrendingUp",
     abteilungen: ["privatkunde", "anlagekunde"],
     cases: [
-      { label: "Jahresgespräch", href: "/practice/privatkunde/schwieriges-gespraech", format: "simulation" },
-      { label: MANDATE_TRANSFER_TITLE, href: "/practice/privatkunde/schwieriges-gespraech/teiluebertrag", format: "simulation" },
+      { label: "Jahresgespräch", href: "/practice/privatkunde/schwieriges-gespraech", format: "simulation", learningGoal: "annualReviewGoal" },
+      { label: MANDATE_TRANSFER_TITLE, href: "/practice/privatkunde/schwieriges-gespraech/teiluebertrag", format: "simulation", learningGoal: "mandateTransferGoal" },
       { label: "Neues Anlegerprofil", href: "/practice/privatkunde/anlage/anlegerprofil", planned: true },
       { label: "ESG-Anfrage", href: "/practice/privatkunde/anlage/esg", planned: true },
     ],

@@ -2,6 +2,9 @@ import type { de } from "./de";
 
 export const it: typeof de = {
   catalog: {
+    annualReviewGoal: "Affronta un rendimento deludente e chiarisci l’obiettivo di investimento.",
+    mandateTransferGoal: "Discuti un trasferimento parziale e confronta le opzioni per il mandato residuo.",
+    backToInvestmentAdvice: "Torna alla consulenza in investimenti",
     allCourses: "Tutti i percorsi",
     preview: "Prova la vista",
     allViews: "Navigazione completa",

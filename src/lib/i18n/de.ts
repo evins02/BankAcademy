@@ -1,5 +1,8 @@
 export const de = {
   catalog: {
+    annualReviewGoal: "Auf enttäuschende Rendite eingehen und das Anlageziel klären.",
+    mandateTransferGoal: "Einen Teilübertrag besprechen und Optionen für das Restmandat vergleichen.",
+    backToInvestmentAdvice: "Zurück zur Anlageberatung",
     allCourses: "Alle Lehrgänge",
     preview: "Ansicht testen",
     allViews: "Vollständige Navigation",
