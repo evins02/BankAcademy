@@ -1868,17 +1868,8 @@ function Footer({ onNav }: { onNav: (id: string) => void }) {
 
 export default function LandingPage() {
   const scrolled = useScrolled();
-  const { setLang } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [contactTab, setContactTab] = useState<"lernender" | "bank">("lernender");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("ba-lang")) return;
-      const bl = navigator.language.toLowerCase();
-      if (bl.startsWith("fr")) setLang("fr");
-      else if (bl.startsWith("it")) setLang("it");
-    } catch { /* ignore */ }
-  }, [setLang]);
 
   function scrollTo(id: string) {
     setMobileOpen(false);
