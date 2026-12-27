@@ -341,7 +341,7 @@ function Navbar({
             padding: 8,
             borderRadius: 8,
           }}
-          aria-label="Menu"
+          aria-label={t.landing.menu}
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -1018,7 +1018,7 @@ function MiniChallenge() {
               marginBottom: 24,
             }}
           >
-            <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 700, color: CY, letterSpacing: "0.1em", textTransform: "uppercase" }}>Szenario</p>
+            <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 700, color: CY, letterSpacing: "0.1em", textTransform: "uppercase" }}>{t.landing.scenarioLabel}</p>
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: WD }}>{t.landing.challengeScenario}</p>
           </div>
 
@@ -1144,7 +1144,7 @@ function MiniChallenge() {
                 onFocus={(e) => { e.currentTarget.style.outline = `2px solid ${CY}`; }}
                 onBlur={(e) => { e.currentTarget.style.outline = "none"; }}
               >
-                Weiter <ChevronRight size={14} />
+                {t.landing.challengeContinue} <ChevronRight size={14} />
               </button>
             </div>
           )}

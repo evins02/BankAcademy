@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/context/LanguageContext";
 import { CheckCircle2 } from "lucide-react";
 
 const N = "#0A1628";
@@ -38,6 +39,7 @@ function Field({ label, error, children }: { label: string; error?: string; chil
 }
 
 export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
+  const { t: { contactForm: copy } } = useLanguage();
   const [tab, setTab] = useState<Tab>(initialTab ?? "bank");
 
   useEffect(() => {
@@ -45,37 +47,37 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
   }, [initialTab]);
   const [lf, setLf] = useState<LF>(EMPTY_LF);
   const [bf, setBf] = useState<BF>(EMPTY_BF);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, "required" | "invalidEmail">>({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [serverError, setServerError] = useState("");
+  const [serverError, setServerError] = useState(false);
 
   function switchTab(t: Tab) {
     setTab(t);
     setErrors({});
-    setServerError("");
+    setServerError(false);
   }
 
-  function validate(): Record<string, string> {
-    const e: Record<string, string> = {};
+  function validate() {
+    const e: typeof errors = {};
     const f = tab === "lernender" ? lf : bf;
-    if (!f.vorname.trim()) e.vorname = "Pflichtfeld";
-    if (!f.nachname.trim()) e.nachname = "Pflichtfeld";
-    if (!f.email.trim()) e.email = "Pflichtfeld";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "Ungültige E-Mail";
-    if (!f.nachricht.trim()) e.nachricht = "Pflichtfeld";
+    if (!f.vorname.trim()) e.vorname = "required";
+    if (!f.nachname.trim()) e.nachname = "required";
+    if (!f.email.trim()) e.email = "required";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = "invalidEmail";
+    if (!f.nachricht.trim()) e.nachricht = "required";
     if (tab === "bank") {
       const b = bf;
-      if (!b.institution.trim()) e.institution = "Pflichtfeld";
-      if (!b.funktion.trim()) e.funktion = "Pflichtfeld";
-      if (!b.anzahlLernende) e.anzahlLernende = "Pflichtfeld";
+      if (!b.institution.trim()) e.institution = "required";
+      if (!b.funktion.trim()) e.funktion = "required";
+      if (!b.anzahlLernende) e.anzahlLernende = "required";
     }
     return e;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setServerError("");
+    setServerError(false);
     const v = validate();
     if (Object.keys(v).length > 0) { setErrors(v); return; }
     setErrors({});
@@ -89,10 +91,10 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
       if (res.ok) {
         setSubmitted(true);
       } else {
-        setServerError("Ein Fehler ist aufgetreten. Bitte versuch es nochmals.");
+        setServerError(true);
       }
     } catch {
-      setServerError("Ein Fehler ist aufgetreten. Bitte versuch es nochmals.");
+      setServerError(true);
     } finally {
       setLoading(false);
     }
@@ -110,9 +112,9 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
         }}>
           <CheckCircle2 size={40} color={CY} />
         </div>
-        <h2 style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 800, color: N }}>Vielen Dank!</h2>
+        <h2 style={{ margin: "0 0 10px", fontSize: 22, fontWeight: 800, color: N }}>{copy.thanks}</h2>
         <p style={{ margin: 0, fontSize: 16, color: "#6b7280", lineHeight: 1.6 }}>
-          Wir melden uns so schnell wie möglich.
+          {copy.reply}
         </p>
         <style>{`@keyframes contactPopIn{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}`}</style>
       </div>
@@ -144,7 +146,7 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
                 marginBottom: -2, transition: "all 0.2s",
               }}
             >
-              {t === "lernender" ? "Ich bin Mitarbeitende/r" : "Pilot anfragen (Bank / Institution)"}
+              {t === "lernender" ? copy.employeeTab : copy.bankTab}
             </button>
           );
         })}
@@ -152,50 +154,50 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
 
       <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <h2 style={{ margin: "0 0 4px", fontSize: 20, fontWeight: 800, color: N, letterSpacing: "-0.3px" }}>
-          {tab === "bank" ? "Pilot anfragen" : "Kontakt aufnehmen"}
+          {tab === "bank" ? copy.pilot : copy.contact}
         </h2>
 
         {/* Vorname + Nachname */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-          <Field label="Vorname" error={errors.vorname}>
+          <Field label={copy.firstName} error={errors.vorname && copy[errors.vorname]}>
             <input type="text" value={g.vorname} onChange={e => setG("vorname", e.target.value)}
-              style={inp(!!errors.vorname)} placeholder="Max" />
+              style={inp(!!errors.vorname)} placeholder={copy.exampleFirstName} />
           </Field>
-          <Field label="Nachname" error={errors.nachname}>
+          <Field label={copy.lastName} error={errors.nachname && copy[errors.nachname]}>
             <input type="text" value={g.nachname} onChange={e => setG("nachname", e.target.value)}
-              style={inp(!!errors.nachname)} placeholder="Mustermann" />
+              style={inp(!!errors.nachname)} placeholder={copy.exampleLastName} />
           </Field>
         </div>
 
         {/* Bank-only fields */}
         {tab === "bank" && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-            <Field label="Institution / Bankname" error={errors.institution}>
+            <Field label={copy.institution} error={errors.institution && copy[errors.institution]}>
               <input type="text" value={bf.institution} onChange={e => setB("institution", e.target.value)}
-                style={inp(!!errors.institution)} placeholder="Musterbank AG" />
+                style={inp(!!errors.institution)} placeholder={copy.exampleBank} />
             </Field>
-            <Field label="Funktion / Rolle" error={errors.funktion}>
+            <Field label={copy.role} error={errors.funktion && copy[errors.funktion]}>
               <input type="text" value={bf.funktion} onChange={e => setB("funktion", e.target.value)}
-                style={inp(!!errors.funktion)} placeholder="z.B. HR Manager, Teamleiter" />
+                style={inp(!!errors.funktion)} placeholder={copy.exampleRole} />
             </Field>
           </div>
         )}
 
         {/* Email */}
-        <Field label={tab === "bank" ? "E-Mail geschäftlich" : "E-Mail"} error={errors.email}>
+        <Field label={tab === "bank" ? copy.workEmail : copy.email} error={errors.email && copy[errors.email]}>
           <input type="email" value={g.email} onChange={e => setG("email", e.target.value)}
-            style={inp(!!errors.email)} placeholder="max@beispiel.ch" />
+            style={inp(!!errors.email)} placeholder={copy.exampleEmail} />
         </Field>
 
         {/* Bank: Anzahl Mitarbeitende */}
         {tab === "bank" && (
-          <Field label="Anzahl Mitarbeitende" error={errors.anzahlLernende}>
+          <Field label={copy.headcount} error={errors.anzahlLernende && copy[errors.anzahlLernende]}>
             <select
               value={bf.anzahlLernende}
               onChange={e => setB("anzahlLernende", e.target.value)}
               style={{ ...inp(!!errors.anzahlLernende), cursor: "pointer" }}
             >
-              <option value="">Bitte wählen…</option>
+              <option value="">{copy.select}</option>
               <option value="1-50">1–50</option>
               <option value="51-200">51–200</option>
               <option value="201-500">201–500</option>
@@ -205,15 +207,15 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
         )}
 
         {/* Nachricht */}
-        <Field label={tab === "bank" ? "Nachricht / Anliegen" : "Nachricht"} error={errors.nachricht}>
+        <Field label={tab === "bank" ? copy.request : copy.message} error={errors.nachricht && copy[errors.nachricht]}>
           <textarea
             value={g.nachricht} onChange={e => setG("nachricht", e.target.value)}
             style={{ ...inp(!!errors.nachricht), minHeight: 120, resize: "vertical" }}
-            placeholder={tab === "bank" ? "Wir interessieren uns für einen Pilot mit ca. X Mitarbeitenden ab…" : "Was möchtest du uns mitteilen?"} rows={4}
+            placeholder={tab === "bank" ? copy.pilotPlaceholder : copy.messagePlaceholder} rows={4}
           />
         </Field>
 
-        {serverError && <p style={{ margin: 0, fontSize: 13, color: "#ef4444" }}>{serverError}</p>}
+        {serverError && <p style={{ margin: 0, fontSize: 13, color: "#ef4444" }}>{copy.failure}</p>}
 
         <button
           type="submit"
@@ -229,7 +231,7 @@ export function ContactForms({ initialTab }: { initialTab?: Tab } = {}) {
           onMouseEnter={e => { if (!loading) { e.currentTarget.style.opacity = "0.88"; e.currentTarget.style.transform = "scale(1.01)"; } }}
           onMouseLeave={e => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "scale(1)"; }}
         >
-          {loading ? "Wird gesendet…" : tab === "bank" ? "Pilot anfragen →" : "Kontakt aufnehmen →"}
+          {loading ? copy.sending : tab === "bank" ? copy.pilot + " →" : copy.contact + " →"}
         </button>
       </form>
     </div>

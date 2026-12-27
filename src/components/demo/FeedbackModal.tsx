@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { useEffect, useState } from "react";
 
 const TEAL = "#1ddba0";
@@ -92,6 +93,8 @@ function ChipGroup({
   onChange: (v: string | string[]) => void;
   multi?: boolean;
 }) {
+  const { t } = useLanguage();
+  const labels: Record<string, string> = t.pilotFeedback.options;
   const selected = multi ? (value as string[]) : [value as string];
   const toggle = (opt: string) => {
     if (multi) {
@@ -123,7 +126,7 @@ function ChipGroup({
               whiteSpace: "nowrap",
             }}
           >
-            {opt}
+            {labels[opt] ?? opt}
           </button>
         );
       })}
@@ -154,6 +157,8 @@ interface Props {
 }
 
 export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname }: Props) {
+  const { t } = useLanguage();
+  const copy = t.pilotFeedback;
   const [answers, setAnswers] = useState<Answers>(INITIAL);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -291,10 +296,10 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             ✓
           </div>
           <div style={{ fontSize: 22, fontWeight: 700, color: TEXT, marginBottom: 10 }}>
-            Vielen Dank für dein Feedback!
+            {copy.thanks}
           </div>
           <div style={{ fontSize: 14, color: MUTED, lineHeight: 1.5 }}>
-            Dein Input hilft uns, BankAcademy zu verbessern. 🎉
+            {copy.impact}
           </div>
         </div>
       </div>
@@ -343,10 +348,10 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
         >
           <div>
             <div style={{ fontSize: 18, fontWeight: 700, color: TEXT }}>
-              Pilot-Feedback
+              {copy.title}
             </div>
             <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>
-              Hilf uns, BankAcademy zu verbessern
+              {copy.intro}
             </div>
           </div>
           <button
@@ -369,23 +374,23 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
 
         {/* Scrollable form */}
         <div style={{ overflowY: "auto", padding: "24px 24px 8px", flex: 1, minHeight: 0 }}>
-          <Q num={1} label="Wie einfach war die App zu bedienen?">
+          <Q num={1} label={copy.ease}>
             <StarRating
               value={answers.easeOfUse}
               onChange={(v) => setField("easeOfUse", v)}
-              hint="1 = schwierig · 5 = sehr einfach"
+              hint={copy.easeHint}
             />
           </Q>
 
-          <Q num={2} label="Wie praxisnah waren die Szenarien?">
+          <Q num={2} label={copy.relevance}>
             <StarRating
               value={answers.scenarioRelevance}
               onChange={(v) => setField("scenarioRelevance", v)}
-              hint="1 = wenig praxisnah · 5 = sehr praxisnah"
+              hint={copy.relevanceHint}
             />
           </Q>
 
-          <Q num={3} label="Wie oft wirst du BankAcademy nutzen?">
+          <Q num={3} label={copy.frequency}>
             <ChipGroup
               options={["Täglich", "Wöchentlich", "Vor Prüfungen"]}
               value={answers.usageFrequency}
@@ -393,23 +398,23 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={4} label="Welches Modul hat dir am meisten geholfen?">
+          <Q num={4} label={copy.bestModule}>
             <select
               value={answers.bestModule}
               onChange={(e) => setField("bestModule", e.target.value)}
               style={selectStyle}
             >
-              <option value="">– Modul auswählen –</option>
-              <option>Privatkunde</option>
-              <option>Firmenkunde</option>
-              <option>Anlagekunde</option>
-              <option>Banking Operations</option>
-              <option>Credit Operations</option>
-              <option>Credit Office</option>
+              <option value="">{copy.chooseModule}</option>
+              <option value="Privatkunde">{t.navItems["Privatkunde"]}</option>
+              <option value="Firmenkunde">{t.navItems["Firmenkunde"]}</option>
+              <option value="Anlagekunde">{t.navItems["Anlagekunde"]}</option>
+              <option value="Banking Operations">{t.navItems["Banking Operations"]}</option>
+              <option value="Credit Operations">{t.navItems["Credit Operations"]}</option>
+              <option value="Credit Office">{t.navItems["Credit Office"]}</option>
             </select>
           </Q>
 
-          <Q num={5} label="Fühlst du dich besser auf den Bankalltag vorbereitet?">
+          <Q num={5} label={copy.prepared}>
             <ChipGroup
               options={["Ja", "Weiss nicht", "Nein"]}
               value={answers.betterPrepared}
@@ -417,7 +422,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={6} label="Waren die Szenarien schwierig genug?">
+          <Q num={6} label={copy.difficulty}>
             <ChipGroup
               options={["Zu einfach", "Genau richtig", "Zu schwierig"]}
               value={answers.difficultyRating}
@@ -425,7 +430,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={7} label="Welches Feature hat dir am besten gefallen? (Mehrfachauswahl)">
+          <Q num={7} label={copy.features}>
             <ChipGroup
               options={["Szenarien", "Fehler finden", "KI-Gespräch", "Challenge-Modus"]}
               value={answers.bestFeatures}
@@ -434,25 +439,25 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={8} label="Was hat dir am besten gefallen?">
+          <Q num={8} label={copy.liked}>
             <textarea
               style={taStyle}
               value={answers.likedMost}
               onChange={(e) => setField("likedMost", e.target.value)}
-              placeholder="Dein Feedback…"
+              placeholder={copy.likedPlaceholder}
             />
           </Q>
 
-          <Q num={9} label="Was würdest du verbessern?">
+          <Q num={9} label={copy.improve}>
             <textarea
               style={taStyle}
               value={answers.improvements}
               onChange={(e) => setField("improvements", e.target.value)}
-              placeholder="Deine Ideen…"
+              placeholder={copy.improvePlaceholder}
             />
           </Q>
 
-          <Q num={10} label="Würdest du BankAcademy weiterempfehlen?">
+          <Q num={10} label={copy.recommend}>
             <ChipGroup
               options={["Ja", "Vielleicht", "Nein"]}
               value={answers.wouldRecommend}
@@ -460,7 +465,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={11} label="In welchem Lehrjahr bist du?">
+          <Q num={11} label={copy.year}>
             <ChipGroup
               options={["1.", "2.", "3.", "Praktikant"]}
               value={answers.apprenticeshipYear}
@@ -468,13 +473,13 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
             />
           </Q>
 
-          <Q num={12} label="Bei welcher Bank machst du die Lehre? (optional)">
+          <Q num={12} label={copy.bank}>
             <input
               type="text"
               style={inputStyle}
               value={answers.bankName}
               onChange={(e) => setField("bankName", e.target.value)}
-              placeholder="z.B. Kantonalbank, Raiffeisen, UBS…"
+              placeholder={copy.bankPlaceholder}
             />
           </Q>
 
@@ -514,7 +519,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
                 )}
               </div>
               <span style={{ fontSize: 13, color: TEXT, lineHeight: 1.6 }}>
-                BankAcademy darf mich für weitere Fragen kontaktieren
+                {copy.consent}
               </span>
             </label>
           </div>
@@ -531,7 +536,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
                 marginBottom: 16,
               }}
             >
-              Fehler beim Speichern. Bitte nochmals versuchen.
+              {copy.error}
             </div>
           )}
 
@@ -554,7 +559,7 @@ export function FeedbackModal({ onClose, onSubmitted, sessionId, email, vorname 
               marginBottom: 24,
             }}
           >
-            {submitting ? "Wird gespeichert…" : "Feedback absenden"}
+            {submitting ? copy.saving : copy.submit}
           </button>
         </div>
       </div>
