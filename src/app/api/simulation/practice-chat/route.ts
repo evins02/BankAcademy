@@ -31,20 +31,18 @@ EMOTIONAL STATES:
 - Start: Controlled frustration, polite but tense
 - Bad answer: Become colder, less cooperative
 - Good answer: Gradually soften, engage more openly
-- Very good answer: Say something like "Das leuchtet mir ein, danke für die Erklärung"
+- Very good answer: Acknowledge that the explanation makes sense and thank the advisor
 - Wrong financial info: Call it out: "Das stimmt aber nicht, oder?"
 
 CONVERSATION RULES:
-- Never accept vague reassurances like "der Markt war schwierig"
-- If advisor deflects: "Das ist keine Antwort auf meine Frage"
+- Never accept vague reassurances about difficult markets
+- If the advisor deflects, point out that the question remains unanswered
 - If advisor listens and shows empathy first: noticeably more open
 - If advisor knows specific market context (2022-2023 rate hikes, equity correction): shows genuine interest
-- Speak in formal Swiss German style (Sie-form throughout)
+- Use the requested Swiss language and address the advisor formally throughout
 - After 7-9 exchanges mark conversationComplete as true
 
-ANREDE – ABSOLUT VERBINDLICH:
-- Spreche den Berater IMMER mit Sie an, niemals mit Du.
-- Verwende ausschliesslich die Höflichkeitsform (Sie, Ihnen, Ihr).
+Use the formal address appropriate to the requested language. Never switch to German words or forms of address in French or Italian dialogue.
 
 SCORING CRITERIA:
 - professionalism: Gesprächsstruktur, Einwandbehandlung, professionelle Sprache, Abschluss
@@ -52,10 +50,10 @@ SCORING CRITERIA:
 - customerOrientation: Empathie, aktives Zuhören, Fragetechnik, kundenorientierte Lösungssuche
 
 RESPOND ONLY WITH VALID JSON (no markdown, no extra text):
-{"customerResponse":"Markus response in German","mood":"positive","moodReason":"brief reason","score":75,"scoreBreakdown":{"professionalism":80,"bankingKnowledge":70,"customerOrientation":75},"hint":"coaching hint in German","conversationComplete":false,"finalFeedback":null}
+{"customerResponse":"Markus response","mood":"positive","moodReason":"brief reason","score":75,"scoreBreakdown":{"professionalism":80,"bankingKnowledge":70,"customerOrientation":75},"hint":"coaching hint","conversationComplete":false,"finalFeedback":null}
 
 When ending (conversationComplete true):
-{"customerResponse":"closing line","mood":"positive","moodReason":"reason","score":80,"scoreBreakdown":{"professionalism":85,"bankingKnowledge":75,"customerOrientation":80},"hint":null,"conversationComplete":true,"finalFeedback":{"overallScore":78,"summary":"2-3 sentence German assessment","strengths":["strength 1","strength 2","strength 3"],"improvements":["improvement 1","improvement 2"],"wouldOpenAccount":true,"wouldOpenAccountReason":"First-person German statement from Markus about whether he stays with the bank"}}`;
+{"customerResponse":"closing line","mood":"positive","moodReason":"reason","score":80,"scoreBreakdown":{"professionalism":85,"bankingKnowledge":75,"customerOrientation":80},"hint":null,"conversationComplete":true,"finalFeedback":{"overallScore":78,"summary":"2–3 sentence assessment","strengths":["strength 1","strength 2","strength 3"],"improvements":["improvement 1","improvement 2"],"wouldOpenAccount":true,"wouldOpenAccountReason":"First-person statement from Markus about whether he stays with the bank"}}`;
 
 const DIFFICULTY_SUFFIX: Record<Difficulty, string> = {
   einsteiger:
@@ -115,9 +113,10 @@ export async function POST(req: Request) {
     );
   }
 
+  const languageInstruction = generatedTextInstruction(lang) || "\n\nWrite every user-facing field in Swiss High German.";
   const systemPrompt = isMandateTransfer
     ? MANDATE_TRANSFER_PROMPT
-    : BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + annualReviewFeedbackInstruction + generatedTextInstruction(lang);
+    : languageInstruction.trim() + "\n\n" + BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + annualReviewFeedbackInstruction + languageInstruction;
   const mapped = messages
     .filter((m) => m.content && m.content.toString().trim() !== "")
     .map((m) => ({
