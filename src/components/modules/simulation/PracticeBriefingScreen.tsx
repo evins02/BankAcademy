@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/context/LanguageContext";
 import { useState } from "react";
 import { Clock, AlertCircle, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ interface PracticeBriefingScreenProps {
 
 export function PracticeBriefingScreen({ onStart, customer, difficulties }: PracticeBriefingScreenProps) {
   const defaultDiff = difficulties.find((d) => d.key === "fortgeschritten")?.key ?? difficulties[0].key;
+  const { t: { simulation: copy } } = useLanguage();
   const [difficulty, setDifficulty] = useState<Difficulty>(defaultDiff);
 
   return (
@@ -69,7 +71,7 @@ export function PracticeBriefingScreen({ onStart, customer, difficulties }: Prac
                 </div>
               ))}
               <div className="min-w-0 border-b border-border px-4 py-2 text-sm">
-                <span className="block text-xs text-text-secondary">Stimmung</span>
+                <span className="block text-xs text-text-secondary">{copy.mood}</span>
                 <span className={cn("flex items-center gap-1.5 font-semibold", customer.mood.colorClass)}>
                   <span className={cn("h-2 w-2 rounded-full", customer.mood.dotClass)} />
                   {customer.mood.label}
@@ -87,7 +89,7 @@ export function PracticeBriefingScreen({ onStart, customer, difficulties }: Prac
 
           <div className="rounded-xl border border-border bg-surface p-4 shadow-card">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-text-secondary">
-              Schwierigkeitsstufe
+              {copy.difficulty}
             </p>
             <div className="flex flex-col gap-2">
               {difficulties.map((d) => (
@@ -109,14 +111,14 @@ export function PracticeBriefingScreen({ onStart, customer, difficulties }: Prac
                     <p className="text-xs text-text-secondary">{d.description}</p>
                   </div>
                   {difficulty === d.key && (
-                    <span className="ml-auto text-xs font-semibold text-primary">Ausgewählt</span>
+                    <span className="ml-auto text-xs font-semibold text-primary">{copy.selected}</span>
                   )}
                 </button>
               ))}
             </div>
 
             <Button onClick={() => onStart(difficulty)} className="mt-4 w-full">
-              Gespräch starten
+              {copy.start}
               <ChevronRight size={14} />
             </Button>
           </div>

@@ -30,6 +30,7 @@ interface AiResultsScreenProps {
   mandateTransfer?: boolean;
   annualReview?: boolean;
   backToDemo?: boolean;
+  customerName?: string;
   scores: AiScores;
   finalFeedback: FinalFeedback | null;
   difficulty: Difficulty;
@@ -46,7 +47,7 @@ const MOOD_ICON: Record<string, string> = {
 
 const CIRCUMFERENCE = 2 * Math.PI * 54;
 
-function ScoreCircle({ score }: { score: number }) {
+function ScoreCircle({ score, label }: { score: number; label: string }) {
   const offset = CIRCUMFERENCE * (1 - score / 100);
   const color = score >= 70 ? "#16a34a" : score >= 50 ? "#d97706" : "#dc2626";
   return (
@@ -70,7 +71,7 @@ function ScoreCircle({ score }: { score: number }) {
         <span className="text-3xl font-bold" style={{ color }}>
           {score}%
         </span>
-        <span className="text-xs text-text-secondary">Gesamt</span>
+        <span className="text-xs text-text-secondary">{label}</span>
       </div>
     </div>
   );
@@ -108,6 +109,7 @@ export function AiResultsScreen({
   mandateTransfer = false,
   annualReview = false,
   backToDemo = false,
+  customerName,
   scores,
   finalFeedback,
   difficulty,
@@ -116,6 +118,7 @@ export function AiResultsScreen({
   onNext,
 }: AiResultsScreenProps) {
   const { t } = useLanguage();
+  const copy = t.simulation;
   const returnToInvestmentAdvice = annualReview || mandateTransfer;
   const [showTranscript, setShowTranscript] = useState(false);
   const [showMusterloesung, setShowMusterloesung] = useState(false);
@@ -134,7 +137,7 @@ export function AiResultsScreen({
       <div className="w-full max-w-xl space-y-5 pb-8">
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-bold text-text-primary">
-            {mandateTransfer ? "Gesprächsauswertung – Vermögensverwaltung" : "Gesprächsauswertung – Thomas Kowalski"}
+            {mandateTransfer ? copy.wealthResults : `${copy.results} – ${customerName ?? "Thomas Kowalski"}`}
           </h2>
           <AiBadge />
         </div>
@@ -142,12 +145,12 @@ export function AiResultsScreen({
         {/* Score circle + category bars */}
         <div className="rounded-DEFAULT bg-surface p-6 shadow-card">
           <div className="mb-6 flex items-center justify-center">
-            <ScoreCircle score={scores.overall} />
+            <ScoreCircle score={scores.overall} label={copy.total} />
           </div>
           <div className="space-y-4">
-            <CategoryBar label="Professionalität" score={scores.professionalism} />
-            <CategoryBar label="Fachkompetenz" score={scores.bankingKnowledge} />
-            <CategoryBar label="Kundenorientierung" score={scores.customerOrientation} />
+            <CategoryBar label={copy.professionalism} score={scores.professionalism} />
+            <CategoryBar label={copy.knowledge} score={scores.bankingKnowledge} />
+            <CategoryBar label={copy.orientation} score={scores.customerOrientation} />
           </div>
         </div>
 
@@ -156,7 +159,7 @@ export function AiResultsScreen({
           <div className="rounded-DEFAULT bg-surface p-5 shadow-card">
             <div className="mb-3 flex items-center gap-2">
               <TrendingUp size={14} className="text-text-secondary" />
-              <h3 className="text-sm font-semibold text-text-primary">Stimmungsverlauf</h3>
+              <h3 className="text-sm font-semibold text-text-primary">{copy.moodHistory}</h3>
             </div>
             <div className="flex flex-wrap items-center gap-1">
               {moodProgression.map((m, i) => (
@@ -179,7 +182,7 @@ export function AiResultsScreen({
               <p className="text-sm italic leading-relaxed text-text-primary">
                 &ldquo;{finalFeedback.wouldOpenAccountReason}&rdquo;
               </p>
-              <p className="mt-2 text-xs text-text-secondary">— Thomas Kowalski</p>
+              <p className="mt-2 text-xs text-text-secondary">— {customerName ?? "Thomas Kowalski"}</p>
             </blockquote>
 
             {/* Would open account */}
@@ -201,8 +204,8 @@ export function AiResultsScreen({
                 )}
               >
                 {finalFeedback.wouldOpenAccount
-                  ? "Ja, ich würde das Konto eröffnen"
-                  : "Nein, ich würde eine andere Bank suchen"}
+                  ? (annualReview ? copy.keepsMandate : copy.yesAccount)
+                  : (annualReview ? copy.leavesMandate : copy.noAccount)}
               </p>
             </div>
           </div>
@@ -211,7 +214,7 @@ export function AiResultsScreen({
         {/* Strengths & improvements */}
         {annualReview && finalFeedback?.annualReview?.strength && (
           <section className="rounded-DEFAULT bg-surface p-4 shadow-card">
-            <h3 className="mb-2 text-sm font-semibold text-primary">Das hat gut funktioniert</h3>
+            <h3 className="mb-2 text-sm font-semibold text-primary">{copy.goodMoment}</h3>
             <blockquote className="mb-2 border-l-2 border-primary pl-3 text-sm text-text-secondary">
               «{finalFeedback.annualReview.strength.excerpt}»
             </blockquote>
@@ -220,10 +223,10 @@ export function AiResultsScreen({
         )}
         {annualReview && finalFeedback?.annualReview?.improvement && (
           <section className="rounded-DEFAULT bg-surface p-4 shadow-card">
-            <h3 className="mb-2 text-sm font-semibold text-amber-700">Das kannst du beim nächsten Mal besser machen</h3>
+            <h3 className="mb-2 text-sm font-semibold text-amber-700">{copy.improveMoment}</h3>
             <p className="mb-2 text-sm text-text-primary">{finalFeedback.annualReview.improvement.explanation}</p>
             <p className="text-sm text-text-primary">
-              <strong>Formulierungsvorschlag</strong>{" · "}{finalFeedback.annualReview.improvement.suggestion}
+              <strong>{copy.suggestion}</strong>{" · "}{finalFeedback.annualReview.improvement.suggestion}
             </p>
           </section>
         )}
@@ -232,7 +235,7 @@ export function AiResultsScreen({
             <div className="rounded-DEFAULT bg-surface p-4 shadow-card">
               <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-primary">
                 <CheckCircle2 size={14} />
-                Was gut war
+                {copy.strengths}
               </h3>
               <ul className="space-y-2">
                 {finalFeedback.strengths.map((s, i) => (
@@ -246,7 +249,7 @@ export function AiResultsScreen({
             <div className="rounded-DEFAULT bg-surface p-4 shadow-card">
               <h3 className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-amber-700">
                 <span>⚠️</span>
-                Verbesserungspotenzial
+                {copy.improvements}
               </h3>
               <ul className="space-y-2">
                 {finalFeedback.improvements.map((imp, i) => (
@@ -264,7 +267,7 @@ export function AiResultsScreen({
         {finalFeedback?.summary && (
           <div className="rounded-DEFAULT border border-border bg-background p-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary mb-1">
-              Zusammenfassung
+              {copy.summary}
             </p>
             <p className="text-sm leading-relaxed text-text-primary">{finalFeedback.summary}</p>
           </div>
@@ -276,7 +279,7 @@ export function AiResultsScreen({
             onClick={() => setShowTranscript((v) => !v)}
             className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-text-primary transition-colors hover:bg-gray-50"
           >
-            Vollständiges Gespräch lesen
+            {copy.readTranscript}
             {showTranscript ? (
               <ChevronUp size={16} className="text-text-secondary" />
             ) : (
@@ -296,8 +299,8 @@ export function AiResultsScreen({
                   <div className="mb-1 flex items-center justify-between">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                       {msg.role === "thomas"
-                        ? `${mandateTransfer ? "Kunde" : "Thomas"} ${msg.mood ? MOOD_ICON[msg.mood] : ""}`
-                        : "Sie (Berater/in)"}
+                        ? `${customerName ?? (mandateTransfer ? copy.customer : "Thomas")} ${msg.mood ? MOOD_ICON[msg.mood] : ""}`
+                        : copy.advisor}
                     </p>
                     {msg.score !== undefined && (
                       <span
@@ -328,7 +331,7 @@ export function AiResultsScreen({
               onClick={() => setShowMusterloesung((v) => !v)}
               className="flex w-full items-center justify-between px-5 py-4 text-sm font-semibold text-text-primary transition-colors hover:bg-gray-50"
             >
-              Musterlösung ansehen
+              {copy.modelAnswer}
               {showMusterloesung ? (
                 <ChevronUp size={16} className="text-text-secondary" />
               ) : (
@@ -342,12 +345,12 @@ export function AiResultsScreen({
                   return (
                     <div key={i} className="p-5">
                       <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                        Austausch {i + 1}
+                        {copy.exchange} {i + 1}
                       </p>
                       {/* Student answer */}
                       <div className="mb-2 rounded-DEFAULT border border-border bg-blue-50 p-3">
                         <p className="mb-0.5 text-[10px] font-semibold text-blue-700">
-                          Ihre Antwort
+                          {copy.yourAnswer}
                           {thomasReply?.score !== undefined && (
                             <span
                               className={cn(
@@ -371,7 +374,7 @@ export function AiResultsScreen({
                           <span className="shrink-0 text-sm">💡</span>
                           <div>
                             <p className="mb-0.5 text-[10px] font-semibold text-amber-700">
-                              Was verbessert werden könnte
+                              {copy.couldImprove}
                             </p>
                             <p className="text-sm text-text-primary">{thomasReply.hint}</p>
                           </div>
@@ -389,12 +392,12 @@ export function AiResultsScreen({
         <div className="grid gap-2 sm:grid-cols-2">
           <Button onClick={onRetry} variant="secondary" className="w-full">
             <RefreshCw size={14} />
-            Nochmal versuchen
+            {copy.retry}
           </Button>
           {canIncrease && (
             <Button onClick={onIncreaseDifficulty} variant="secondary" className="w-full">
               <TrendingUp size={14} />
-              Schwierigkeit erhöhen
+              {copy.increase}
             </Button>
           )}
           {returnToInvestmentAdvice ? (
@@ -405,7 +408,7 @@ export function AiResultsScreen({
             </Button>
           ) : (
             <Button onClick={onNext} className={cn("w-full", canIncrease && "sm:col-span-2")}>
-              Nächste Simulation
+              {copy.next}
               <ChevronRight size={14} />
             </Button>
           )}

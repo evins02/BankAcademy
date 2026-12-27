@@ -39,7 +39,7 @@ function calcScores(messages: ConversationMessage[]): AiScores {
 }
 
 export function PracticeSimulationPage({ apiEndpoint, annualReview, backToDemo, scenario, openings, customer, difficulties }: PracticeSimulationPageProps) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const isMandateTransfer = scenario === MANDATE_TRANSFER_SCENARIO;
   const [view, setView] = useState<View>("briefing");
   const [difficulty, setDifficulty] = useState<Difficulty>("fortgeschritten");
@@ -135,15 +135,14 @@ export function PracticeSimulationPage({ apiEndpoint, annualReview, backToDemo, 
           if (data.finalFeedback) setFinalFeedback(data.finalFeedback);
           setTimeout(() => setView("results"), 1800);
         }
-      } catch (err) {
-        const detail = err instanceof Error ? err.message : String(err);
-        setError("Verbindung unterbrochen – " + detail);
+      } catch {
+        setError(t.simulation.connection);
         setMessages(messages);
       } finally {
         setIsLoading(false);
       }
     },
-    [isLoading, messages, difficulty, lang, apiEndpoint, scenario]
+    [isLoading, messages, difficulty, lang, apiEndpoint, scenario, t.simulation.connection]
   );
 
   const handleRetry = useCallback(() => {
@@ -180,6 +179,7 @@ export function PracticeSimulationPage({ apiEndpoint, annualReview, backToDemo, 
         messages={messages}
         annualReview={annualReview}
         backToDemo={backToDemo}
+        customerName={customer.name}
         mandateTransfer={isMandateTransfer}
         scores={calcScores(messages)}
         finalFeedback={finalFeedback}
@@ -196,6 +196,7 @@ export function PracticeSimulationPage({ apiEndpoint, annualReview, backToDemo, 
     <AiVideoCallUI
       messages={messages}
       customerOnly={isMandateTransfer}
+      customerName={customer.name}
       thomasSpeech={lastThomas?.content ?? ""}
       mood={currentMood}
       moodReason={currentMoodReason}

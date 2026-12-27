@@ -33,6 +33,53 @@ const DIFFICULTIES: DifficultyOption[] = [
   { key: "challenge", dot: "bg-red-500", label: "Challenge-Niveau", description: "Markus vergleicht mit Konkurrenz und erwägt Portfolio-Abzug." },
 ];
 
+const TRANSLATED_BRIEFINGS = {
+  fr: {
+    subtitle: "Bilan de performance",
+    statusLabel: "Client de longue date · 12 ans",
+    fields: [
+      { label: "Âge", value: "45 ans" },
+      { label: "Profession", value: "Technicien salarié" },
+      { label: "Domicile", value: "Winterthour" },
+      { label: "Portefeuille", value: "280 000 CHF" },
+      { label: "Répartition", value: "60 % actions · 30 % obligations · 10 % liquidités" },
+      { label: "Rendement cible", value: "4 à 5 % par an" },
+      { label: "Rendement réalisé", value: "−2 % l’an dernier" },
+      { label: "Motif de l’entretien", value: "Entretien annuel et bilan de performance" },
+    ],
+    moodLabel: "Tendu",
+    alertText: "Ce client de longue date est déçu par la performance. Dans la note de rendez-vous, il indique avoir comparé les résultats avec ceux d’autres banques.",
+    appointmentLabel: "Entretien annuel · 10 h",
+    levels: [
+      ["Débutant", "Markus est déçu, mais reste ouvert aux explications."],
+      ["Intermédiaire", "Markus se montre critique et attend des réponses claires."],
+      ["Défi", "Markus compare les résultats avec la concurrence et envisage de transférer son portefeuille."],
+    ],
+  },
+  it: {
+    subtitle: "Bilancio della performance",
+    statusLabel: "Cliente da 12 anni",
+    fields: [
+      { label: "Età", value: "45 anni" },
+      { label: "Professione", value: "Tecnico dipendente" },
+      { label: "Domicilio", value: "Winterthur" },
+      { label: "Portafoglio", value: "CHF 280’000" },
+      { label: "Ripartizione", value: "60% azioni · 30% obbligazioni · 10% liquidità" },
+      { label: "Rendimento obiettivo", value: "4–5% annuo" },
+      { label: "Rendimento effettivo", value: "−2% l’anno scorso" },
+      { label: "Motivo del colloquio", value: "Colloquio annuale e bilancio della performance" },
+    ],
+    moodLabel: "Teso",
+    alertText: "Il cliente è deluso dalla performance. Nella nota dell’appuntamento dice di aver confrontato i risultati con quelli di altre banche.",
+    appointmentLabel: "Colloquio annuale · ore 10:00",
+    levels: [
+      ["Principiante", "Markus è deluso, ma è disposto ad ascoltare le spiegazioni."],
+      ["Intermedio", "Markus è critico e si aspetta risposte chiare."],
+      ["Sfida", "Markus confronta i risultati con la concorrenza e valuta il trasferimento del portafoglio."],
+    ],
+  },
+};
+
 const OPENINGS: Record<Difficulty, string[]> = {
   einsteiger: [
     "Guten Morgen. Ich bin etwas früh – ich hoffe das ist in Ordnung. Ich wollte das Jahresgespräch nicht verpassen.",
@@ -83,9 +130,23 @@ const ITALIAN_OPENINGS: Record<Difficulty, string[]> = {
 
 export function AnnualReviewSimulation({ demo = false }: { demo?: boolean }) {
   const { lang, t } = useLanguage();
+  const briefing = lang === "de" ? undefined : TRANSLATED_BRIEFINGS[lang];
+  const customer = briefing ? {
+    ...CUSTOMER,
+    statusLabel: briefing.statusLabel,
+    fields: briefing.fields,
+    mood: { ...CUSTOMER.mood, label: briefing.moodLabel },
+    alertText: briefing.alertText,
+    appointmentLabel: briefing.appointmentLabel,
+  } : CUSTOMER;
+  const difficulties = briefing ? DIFFICULTIES.map((level, index) => ({
+    ...level,
+    label: briefing.levels[index][0],
+    description: briefing.levels[index][1],
+  })) : DIFFICULTIES;
   return (
     <>
-      <Header title={`${t.navSections["Anlageberatung"]} – ${t.navItems["Jahresgespräch"]}`} subtitle="Markus Steiner · Performance-Review" />
+      <Header title={`${t.navSections["Anlageberatung"]} – ${t.navItems["Jahresgespräch"]}`} subtitle={`Markus Steiner · ${briefing?.subtitle ?? "Performance-Review"}`} />
       <Breadcrumb
         items={[
           ...(demo
@@ -103,8 +164,8 @@ export function AnnualReviewSimulation({ demo = false }: { demo?: boolean }) {
         annualReview
         backToDemo={demo}
         openings={lang === "fr" ? FRENCH_OPENINGS : lang === "it" ? ITALIAN_OPENINGS : OPENINGS}
-        customer={CUSTOMER}
-        difficulties={DIFFICULTIES}
+        customer={customer}
+        difficulties={difficulties}
       />
     </>
   );

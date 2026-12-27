@@ -5,7 +5,7 @@ import { AnnualReviewSimulation } from "@/components/modules/simulation/AnnualRe
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "KI-Jahresgespräch | BankAcademy Demo",
+  title: "BankAcademy Demo",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };

@@ -18,6 +18,7 @@ const MOOD_CONFIG: Record<Mood, { icon: string; label: string; color: string }> 
 interface AiVideoCallUIProps {
   messages: ConversationMessage[];
   customerOnly?: boolean;
+  customerName?: string;
   thomasSpeech: string;
   mood: Mood;
   moodReason: string;
@@ -46,6 +47,7 @@ function scoreBorder(s: number) {
 export function AiVideoCallUI({
   messages,
   customerOnly = false,
+  customerName,
   thomasSpeech,
   mood,
   moodReason,
@@ -204,7 +206,7 @@ export function AiVideoCallUI({
       <div className="flex max-h-[26%] min-h-0 shrink-0 flex-col border-r lg:max-h-none lg:w-60 xl:w-64 border-white/10 bg-[#111111]">
         <div className="border-b border-white/10 px-3 py-2">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-500">
-            Gesprächsverlauf
+            {t.simulation.transcript}
           </p>
         </div>
         <div ref={historyRef} className="flex-1 space-y-2 overflow-y-auto p-3">
@@ -222,7 +224,7 @@ export function AiVideoCallUI({
                 )}
               >
                 {msg.role === "thomas" && (
-                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">{customerOnly ? "Kunde" : "Thomas"}</p>
+                  <p className="mb-0.5 text-[9px] font-semibold text-gray-400">{customerName ?? (customerOnly ? t.simulation.customer : "Thomas")}</p>
                 )}
                 <p className="leading-relaxed">{msg.content}</p>
                 {msg.score !== undefined && (
@@ -281,7 +283,7 @@ export function AiVideoCallUI({
             )}
           >
             <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-              Score
+              {t.simulation.score}
             </p>
             <p className={cn("text-xl font-bold tabular-nums", scoreColor(liveScore))}>
               {liveScore}%
