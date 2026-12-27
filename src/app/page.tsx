@@ -1328,13 +1328,17 @@ function MiniChallenge() {
 function DemoVideo() {
   const { ref: zoomRef, scale } = useScrollZoom(0.86);
   const { lang, t } = useLanguage();
-  const isFrench = lang === "fr";
-  const videoSrc = isFrench ? "/demo-video-fr.mp4" : "/demo-video.mp4";
+  const startOnScroll = lang !== "de";
+  const videoSrc = {
+    de: "/demo-video.mp4",
+    fr: "/demo-video-fr.mp4",
+    it: "/demo-video-it.mp4",
+  }[lang];
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!isFrench || !video || !("IntersectionObserver" in window)) return;
+    if (!startOnScroll || !video || !("IntersectionObserver" in window)) return;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting || entry.intersectionRatio < 0.1) return;
@@ -1349,7 +1353,7 @@ function DemoVideo() {
 
     observer.observe(video);
     return () => observer.disconnect();
-  }, [isFrench]);
+  }, [startOnScroll, videoSrc]);
 
   return (
     <section
@@ -1410,9 +1414,9 @@ function DemoVideo() {
               key={videoSrc}
               ref={videoRef}
               controls
-              autoPlay={!isFrench}
+              autoPlay={!startOnScroll}
               muted
-              preload={isFrench ? "metadata" : undefined}
+              preload={startOnScroll ? "metadata" : undefined}
               loop
               playsInline
               style={{ width: "100%", display: "block", borderRadius: 0 }}
