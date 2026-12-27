@@ -83,8 +83,8 @@ function calcScores(messages: ConversationMessage[]): AiScores {
   return { professionalism, bankingKnowledge, customerOrientation, overall };
 }
 
-export function AiSimulationPage() {
-  const { lang } = useLanguage();
+export function AiSimulationPage({ backToDemo = false }: { backToDemo?: boolean }) {
+  const { lang, t } = useLanguage();
   const [view, setView] = useState<View>("briefing");
   const [difficulty, setDifficulty] = useState<Difficulty>("fortgeschritten");
   const [messages, setMessages] = useState<ConversationMessage[]>([]);
@@ -183,15 +183,14 @@ export function AiSimulationPage() {
           if (data.finalFeedback) setFinalFeedback(data.finalFeedback);
           setTimeout(() => setView("results"), 1800);
         }
-      } catch (err) {
-        const detail = err instanceof Error ? err.message : String(err);
-        setError("Verbindung unterbrochen – " + detail);
+      } catch {
+        setError(t.simulation.connection);
         setMessages(messages);
       } finally {
         setIsLoading(false);
       }
     },
-    [isLoading, messages, difficulty, lang]
+    [isLoading, messages, difficulty, lang, t.simulation.connection]
   );
 
   const handleRetry = useCallback(() => {
@@ -226,6 +225,7 @@ export function AiSimulationPage() {
     return (
       <AiResultsScreen
         messages={messages}
+        backToDemo={backToDemo}
         scores={calcScores(messages)}
         finalFeedback={finalFeedback}
         difficulty={difficulty}

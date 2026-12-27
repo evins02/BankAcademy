@@ -37,13 +37,10 @@ CONVERSATION RULES:
 - If advisor is vague: "Können Sie das genauer erklären?"
 - If advisor is unprofessional: Show mild irritation
 - If advisor knows GwG/VSB: Show genuine interest
-- Speak naturally in Swiss German style (mix of formal and casual)
+- Speak naturally in the requested language
 - After 7-9 exchanges mark conversationComplete as true
 
-ANREDE – ABSOLUT VERBINDLICH:
-- Spreche den Berater IMMER mit Sie an, niemals mit Du. Das Duzen ist strengstens verboten.
-- Verwende ausschliesslich die Höflichkeitsform (Sie, Ihnen, Ihr).
-- Beispiel richtig: "Können Sie mir erklären…" / Beispiel falsch: "Kannst du mir erklären…"
+Use the formal form of address in the requested language throughout.
 
 SCORING CRITERIA:
 - professionalism: tone, greeting, structure, appropriate language
@@ -51,10 +48,10 @@ SCORING CRITERIA:
 - customerOrientation: empathy, listening, offering solutions, addressing concerns
 
 RESPOND ONLY WITH VALID JSON (no markdown, no extra text):
-{"customerResponse":"Thomas response in German","mood":"positive","moodReason":"brief reason","score":75,"scoreBreakdown":{"professionalism":80,"bankingKnowledge":70,"customerOrientation":75},"hint":"coaching hint in German","conversationComplete":false,"finalFeedback":null}
+{"customerResponse":"Thomas response","mood":"positive","moodReason":"brief reason","score":75,"scoreBreakdown":{"professionalism":80,"bankingKnowledge":70,"customerOrientation":75},"hint":"coaching hint","conversationComplete":false,"finalFeedback":null}
 
 When ending (conversationComplete true):
-{"customerResponse":"closing line","mood":"positive","moodReason":"reason","score":80,"scoreBreakdown":{"professionalism":85,"bankingKnowledge":75,"customerOrientation":80},"hint":null,"conversationComplete":true,"finalFeedback":{"overallScore":78,"summary":"2-3 sentence German assessment","strengths":["strength 1","strength 2","strength 3"],"improvements":["improvement 1","improvement 2"],"wouldOpenAccount":true,"wouldOpenAccountReason":"First-person German statement from Thomas"}}`;
+{"customerResponse":"closing line","mood":"positive","moodReason":"reason","score":80,"scoreBreakdown":{"professionalism":85,"bankingKnowledge":75,"customerOrientation":80},"hint":null,"conversationComplete":true,"finalFeedback":{"overallScore":78,"summary":"2–3 sentence assessment","strengths":["strength 1","strength 2","strength 3"],"improvements":["improvement 1","improvement 2"],"wouldOpenAccount":true,"wouldOpenAccountReason":"First-person statement from Thomas"}}`;
 
 const DIFFICULTY_SUFFIX: Record<Difficulty, string> = {
   einsteiger:
@@ -116,7 +113,8 @@ export async function POST(req: Request) {
     );
   }
 
-  const systemPrompt = BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + generatedTextInstruction(lang);
+  const language = generatedTextInstruction(lang) || "\n\nWrite all user-facing text in Swiss High German.";
+  const systemPrompt = language.trim() + "\n\n" + BASE_PROMPT + (DIFFICULTY_SUFFIX[difficulty] ?? "") + language;
   const mapped = messages
     .filter((m) => m.content && m.content.toString().trim() !== "")
     .map((m) => ({

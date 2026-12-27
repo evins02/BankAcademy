@@ -119,7 +119,7 @@ export function AiResultsScreen({
 }: AiResultsScreenProps) {
   const { t } = useLanguage();
   const copy = t.simulation;
-  const returnToInvestmentAdvice = annualReview || mandateTransfer;
+  const showReturnLink = backToDemo || annualReview || mandateTransfer;
   const [showTranscript, setShowTranscript] = useState(false);
   const [showMusterloesung, setShowMusterloesung] = useState(false);
 
@@ -400,7 +400,7 @@ export function AiResultsScreen({
               {copy.increase}
             </Button>
           )}
-          {returnToInvestmentAdvice ? (
+          {showReturnLink ? (
             <Button asChild className={cn("w-full", canIncrease && "sm:col-span-2")}>
               <Link href={backToDemo ? "/demo" : INVESTMENT_ADVICE_HREF}>
                 {backToDemo ? t.landing.footerDemo : t.catalog.backToInvestmentAdvice}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Lock, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { InvitedConversationCards } from "@/components/demo/InvitedConversation";
 import { LockedModuleOverlay } from "@/components/demo/LockedModuleOverlay";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -100,6 +101,7 @@ export default function DemoPage() {
         </div>
 
         <div style={{ maxWidth: 860, margin: "0 auto", padding: "32px 24px" }}>
+          <InvitedConversationCards />
           {/* Unlocked modules */}
           <h2 className="text-sm font-bold text-text-secondary uppercase tracking-widest mb-4">
             {d.sectionUnlocked}
