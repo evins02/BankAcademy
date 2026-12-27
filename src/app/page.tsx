@@ -1327,7 +1327,9 @@ function MiniChallenge() {
 
 function DemoVideo() {
   const { ref: zoomRef, scale } = useScrollZoom(0.86);
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const isFrench = lang === "fr";
+  const videoSrc = isFrench ? "/demo-video-fr.mp4" : "/demo-video.mp4";
 
   return (
     <section
@@ -1385,14 +1387,15 @@ function DemoVideo() {
             }}
           >
             <video
+              key={videoSrc}
               controls
-              autoPlay
-              muted
-              loop
+              autoPlay={!isFrench}
+              muted={!isFrench}
+              loop={!isFrench}
               playsInline
               style={{ width: "100%", display: "block", borderRadius: 0 }}
             >
-              <source src="/demo-video.mp4" type="video/mp4" />
+              <source src={videoSrc} type="video/mp4" />
             </video>
           </div>
         </div>
