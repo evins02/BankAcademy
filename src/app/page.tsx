@@ -1330,6 +1330,26 @@ function DemoVideo() {
   const { lang, t } = useLanguage();
   const isFrench = lang === "fr";
   const videoSrc = isFrench ? "/demo-video-fr.mp4" : "/demo-video.mp4";
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!isFrench || !video || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.1) return;
+
+      observer.disconnect();
+      if (video.paused && video.currentTime === 0) {
+        void video.play().catch(() => {
+          // If autoplay is blocked, the native play control remains available.
+        });
+      }
+    }, { threshold: 0.1 });
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [isFrench]);
 
   return (
     <section
@@ -1388,9 +1408,11 @@ function DemoVideo() {
           >
             <video
               key={videoSrc}
+              ref={videoRef}
               controls
               autoPlay={!isFrench}
-              muted={!isFrench}
+              muted
+              preload={isFrench ? "metadata" : undefined}
               loop={!isFrench}
               playsInline
               style={{ width: "100%", display: "block", borderRadius: 0 }}
