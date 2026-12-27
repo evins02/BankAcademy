@@ -1413,7 +1413,7 @@ function DemoVideo() {
               autoPlay={!isFrench}
               muted
               preload={isFrench ? "metadata" : undefined}
-              loop={!isFrench}
+              loop
               playsInline
               style={{ width: "100%", display: "block", borderRadius: 0 }}
             >
