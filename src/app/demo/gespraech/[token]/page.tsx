@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const INVITE_HASH = "83b412c7d96273d837f2ef88471494cc54ba5c32d2dba689e47932e07411ece5";
-const INVITE_EXPIRES_AT = Date.parse("2027-01-11T00:00:00+01:00");
+const INVITE_EXPIRES_AT = Date.parse("2027-02-01T00:00:00+01:00");
 
 export default function DemoConversationPage({ params, searchParams }: { params: { token: string }; searchParams: { fall?: string } }) {
   if (
