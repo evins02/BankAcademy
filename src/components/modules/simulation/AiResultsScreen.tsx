@@ -29,6 +29,7 @@ interface AiResultsScreenProps {
   messages: ConversationMessage[];
   mandateTransfer?: boolean;
   annualReview?: boolean;
+  backToDemo?: boolean;
   scores: AiScores;
   finalFeedback: FinalFeedback | null;
   difficulty: Difficulty;
@@ -106,6 +107,7 @@ export function AiResultsScreen({
   messages,
   mandateTransfer = false,
   annualReview = false,
+  backToDemo = false,
   scores,
   finalFeedback,
   difficulty,
@@ -397,7 +399,9 @@ export function AiResultsScreen({
           )}
           {returnToInvestmentAdvice ? (
             <Button asChild className={cn("w-full", canIncrease && "sm:col-span-2")}>
-              <Link href={INVESTMENT_ADVICE_HREF}>{t.catalog.backToInvestmentAdvice}</Link>
+              <Link href={backToDemo ? "/demo" : INVESTMENT_ADVICE_HREF}>
+                {backToDemo ? t.landing.footerDemo : t.catalog.backToInvestmentAdvice}
+              </Link>
             </Button>
           ) : (
             <Button onClick={onNext} className={cn("w-full", canIncrease && "sm:col-span-2")}>

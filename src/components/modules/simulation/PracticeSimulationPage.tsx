@@ -19,6 +19,7 @@ type View = "briefing" | "conversation" | "results";
 interface PracticeSimulationPageProps {
   apiEndpoint: string;
   annualReview?: boolean;
+  backToDemo?: boolean;
   scenario?: typeof MANDATE_TRANSFER_SCENARIO;
   openings: Record<Difficulty, string[]>;
   customer: BriefingCustomer;
@@ -37,7 +38,7 @@ function calcScores(messages: ConversationMessage[]): AiScores {
   return { professionalism, bankingKnowledge, customerOrientation, overall };
 }
 
-export function PracticeSimulationPage({ apiEndpoint, annualReview, scenario, openings, customer, difficulties }: PracticeSimulationPageProps) {
+export function PracticeSimulationPage({ apiEndpoint, annualReview, backToDemo, scenario, openings, customer, difficulties }: PracticeSimulationPageProps) {
   const { lang } = useLanguage();
   const isMandateTransfer = scenario === MANDATE_TRANSFER_SCENARIO;
   const [view, setView] = useState<View>("briefing");
@@ -178,6 +179,7 @@ export function PracticeSimulationPage({ apiEndpoint, annualReview, scenario, op
       <AiResultsScreen
         messages={messages}
         annualReview={annualReview}
+        backToDemo={backToDemo}
         mandateTransfer={isMandateTransfer}
         scores={calcScores(messages)}
         finalFeedback={finalFeedback}
