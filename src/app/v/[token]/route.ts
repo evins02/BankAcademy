@@ -16,7 +16,6 @@ const videoPosters: Partial<Record<string, string>> = {
 const tokenPattern = /^[a-f0-9]{64}$/;
 
 const ubsTokenDigest = "0cf8e35bbe3372dd1d9dade90f4bd086b02a44aeb942b35f01eda58fa60c7b8a";
-const ubsVideoUrl = "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_UBS_Videopitch_Final.mp4";
 
 function findMessage(token: string): VideoMessage | undefined {
   if (!tokenPattern.test(token)) return;
@@ -79,17 +78,11 @@ function page(status: number, title: string, content: string, theme?: "ubs") {
     .ubs { background: radial-gradient(ellipse at 95% 0%, #143b4f, transparent 55%), #0a1628; color: #fff; min-height: 100vh; }
     .ubs main { width: min(100%, 72rem); }
     .ubs .brand { padding-bottom: 1.2rem; border-bottom: 1px solid #ffffff29; }
-    .ubs .letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; margin-block: clamp(1.5rem, 5vw, 3.5rem); }
-    .ubs header { margin: 0; }
     .ubs .eyebrow { color: #63e5cd; margin-bottom: .9rem; font-size: .82rem; font-weight: 700; }
     .ubs p, .ubs footer { color: #c5d2e3; }
     .ubs footer { margin-top: 1.5rem; }
     .ubs footer strong { color: white; }
-    .ubs video { aspect-ratio: 9 / 16; max-height: 74svh; width: auto; max-width: 100%; margin: auto; border: 1px solid #ffffff29; box-shadow: 0 1rem 3rem #0006; }
-    @media (max-width: 42rem) {
-      .ubs .letter { display: flex; flex-direction: column; align-items: stretch; }
-      .ubs video { width: min(100%, 21rem); max-height: none; }
-    }
+    .ubs header { max-width: 38rem; margin-block: clamp(2rem, 6vw, 5rem); }
   </style>
 </head>
 <body${theme ? ` class="${theme}"` : ""}>
@@ -114,18 +107,12 @@ export function GET(_request: Request, { params }: { params: { token: string } }
     createHash("sha256").update(params.token).digest(),
     Buffer.from(ubsTokenDigest, "hex"),
   )) {
-    return page(200, "Persönliche Videobotschaft für UBS | BankAcademy", `<div class="letter">
-      <header>
-        <p class="eyebrow">Persönliche Videobotschaft für UBS</p>
-        <h1>Guten Tag, Herr Aebischer</h1>
-        <p>Vielen Dank, dass Sie sich einen Moment Zeit nehmen. In diesem kurzen Video stelle ich Ihnen BankAcademy persönlich vor.</p>
-        <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
-      </header>
-      <video controls playsinline preload="metadata" poster="/ubs-video-poster.webp" aria-label="Persönliche Videobotschaft für UBS">
-        <source src="${ubsVideoUrl}" type="video/mp4">
-        Ihr Browser unterstützt die Wiedergabe dieses Videos nicht.
-      </video>
-    </div>`, "ubs");
+    return page(200, "Persönliche Nachricht für UBS | BankAcademy", `<header>
+      <p class="eyebrow">Persönliche Nachricht für UBS</p>
+      <h1>Guten Tag, Herr Aebischer</h1>
+      <p>Die Videobotschaft ist derzeit nicht verfügbar.</p>
+      <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
+    </header>`, "ubs");
   }
 
   const message = findMessage(params.token);
