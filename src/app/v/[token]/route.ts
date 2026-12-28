@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,9 @@ const videoPosters: Partial<Record<string, string>> = {
   "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_SGKB_Final_V2.mp4": "/sgkb-video-poster.webp",
 };
 const tokenPattern = /^[a-f0-9]{64}$/;
+
+const ubsTokenDigest = "0cf8e35bbe3372dd1d9dade90f4bd086b02a44aeb942b35f01eda58fa60c7b8a";
+const ubsVideoUrl = "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_UBS_Videopitch_Final.mp4";
 
 function findMessage(token: string): VideoMessage | undefined {
   if (!tokenPattern.test(token)) return;
@@ -52,7 +55,7 @@ function escapeHtml(value: string) {
   })[character] ?? character);
 }
 
-function page(status: number, title: string, content: string) {
+function page(status: number, title: string, content: string, theme?: "ubs") {
   return new Response(`<!doctype html>
 <html lang="de-CH">
 <head>
@@ -73,9 +76,23 @@ function page(status: number, title: string, content: string) {
     video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0d1b4b; border-radius: clamp(.5rem, 2vw, 1rem); }
     footer { margin-top: 1.2rem; font-size: .95rem; color: #505b70; }
     footer strong { color: #0d1b4b; }
+    .ubs { background: radial-gradient(ellipse at 95% 0%, #143b4f, transparent 55%), #0a1628; color: #fff; min-height: 100vh; }
+    .ubs main { width: min(100%, 72rem); }
+    .ubs .brand { padding-bottom: 1.2rem; border-bottom: 1px solid #ffffff29; }
+    .ubs .letter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; margin-block: clamp(1.5rem, 5vw, 3.5rem); }
+    .ubs header { margin: 0; }
+    .ubs .eyebrow { color: #63e5cd; margin-bottom: .9rem; font-size: .82rem; font-weight: 700; }
+    .ubs p, .ubs footer { color: #c5d2e3; }
+    .ubs footer { margin-top: 1.5rem; }
+    .ubs footer strong { color: white; }
+    .ubs video { aspect-ratio: 9 / 16; max-height: 74svh; width: auto; max-width: 100%; margin: auto; border: 1px solid #ffffff29; box-shadow: 0 1rem 3rem #0006; }
+    @media (max-width: 42rem) {
+      .ubs .letter { display: flex; flex-direction: column; align-items: stretch; }
+      .ubs video { width: min(100%, 21rem); max-height: none; }
+    }
   </style>
 </head>
-<body>
+<body${theme ? ` class="${theme}"` : ""}>
   <main>
     <div class="brand"><span class="mark"><img src="/logo-light.webp" width="52" height="52" alt=""></span>BankAcademy</div>
     ${content}
@@ -93,6 +110,24 @@ function page(status: number, title: string, content: string) {
 }
 
 export function GET(_request: Request, { params }: { params: { token: string } }) {
+  if (tokenPattern.test(params.token) && timingSafeEqual(
+    createHash("sha256").update(params.token).digest(),
+    Buffer.from(ubsTokenDigest, "hex"),
+  )) {
+    return page(200, "Persönliche Videobotschaft für UBS | BankAcademy", `<div class="letter">
+      <header>
+        <p class="eyebrow">Für das Team von UBS</p>
+        <h1>Eine persönliche Videobotschaft</h1>
+        <p>Vielen Dank, dass Sie sich einen Moment Zeit nehmen. In diesem kurzen Video stelle ich Ihnen BankAcademy persönlich vor.</p>
+        <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
+      </header>
+      <video controls playsinline preload="metadata" poster="/ubs-video-poster.webp" aria-label="Persönliche Videobotschaft für UBS">
+        <source src="${ubsVideoUrl}" type="video/mp4">
+        Ihr Browser unterstützt die Wiedergabe dieses Videos nicht.
+      </video>
+    </div>`, "ubs");
+  }
+
   const message = findMessage(params.token);
   if (!message) {
     return page(404, "Videobotschaft nicht gefunden | BankAcademy", `<header>
