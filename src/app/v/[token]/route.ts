@@ -116,8 +116,8 @@ export function GET(_request: Request, { params }: { params: { token: string } }
   )) {
     return page(200, "Persönliche Videobotschaft für UBS | BankAcademy", `<div class="letter">
       <header>
-        <p class="eyebrow">Für das Team von UBS</p>
-        <h1>Eine persönliche Videobotschaft</h1>
+        <p class="eyebrow">Persönliche Videobotschaft für UBS</p>
+        <h1>Guten Tag, Herr Aebischer</h1>
         <p>Vielen Dank, dass Sie sich einen Moment Zeit nehmen. In diesem kurzen Video stelle ich Ihnen BankAcademy persönlich vor.</p>
         <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
       </header>
