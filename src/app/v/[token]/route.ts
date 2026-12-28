@@ -83,6 +83,17 @@ function page(status: number, title: string, content: string, theme?: "ubs") {
     .ubs footer { margin-top: 1.5rem; }
     .ubs footer strong { color: white; }
     .ubs header { max-width: 38rem; margin-block: clamp(2rem, 6vw, 5rem); }
+    .ubs .letter { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: clamp(1.25rem, 3vw, 2rem); margin-block: clamp(1.5rem, 4vw, 2.5rem); overflow-anchor: none; }
+    .ubs .letter > header { margin: 0; text-align: center; max-width: 46rem; }
+    .ubs .ubs-pitch-video { aspect-ratio: 16 / 9; width: min(100%, 64rem, 124svh); height: auto; max-width: 100%; margin: 0 auto; object-fit: contain; object-position: center; border: 1px solid #ffffff29; box-shadow: 0 1rem 3rem #0006; }
+    .ubs .ubs-pitch-video[data-layout="portrait"] { aspect-ratio: 9 / 16; width: min(100%, 23rem, 39svh); object-fit: cover; }
+    .ubs .ubs-pitch-video:fullscreen { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+    .ubs .ubs-pitch-video:-webkit-full-screen { width: 100%; height: 100%; max-width: none; aspect-ratio: auto; object-fit: contain; border-radius: 0; }
+    @media (max-width: 42rem) {
+      .ubs .letter { gap: 1.25rem; }
+      .ubs .ubs-pitch-video { width: 100%; }
+      .ubs .ubs-pitch-video[data-layout="portrait"] { width: min(100%, 21rem); }
+    }
   </style>
 </head>
 <body${theme ? ` class="${theme}"` : ""}>
@@ -107,12 +118,87 @@ export function GET(_request: Request, { params }: { params: { token: string } }
     createHash("sha256").update(params.token).digest(),
     Buffer.from(ubsTokenDigest, "hex"),
   )) {
-    return page(200, "Persönliche Nachricht für UBS | BankAcademy", `<header>
-      <p class="eyebrow">Persönliche Nachricht für UBS</p>
-      <h1>Guten Tag, Herr Aebischer</h1>
-      <p>Die Videobotschaft ist derzeit nicht verfügbar.</p>
-      <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
-    </header>`, "ubs");
+    // Keep the unavailable state until an actual hosted video has been configured.
+    const configured = process.env.BANKACADEMY_UBS_VIDEO_URL || findMessage(params.token)?.videoUrl;
+    let ubsVideoUrl: string | undefined;
+    try {
+      if (configured) {
+        const url = new URL(configured);
+        if (url.protocol === "https:" && !url.username && !url.password) ubsVideoUrl = url.href;
+      }
+    } catch {
+      // Invalid URL: do not expose a broken video player.
+    }
+    if (!ubsVideoUrl) {
+      return page(200, "Persönliche Nachricht für UBS | BankAcademy", `<header>
+        <p class="eyebrow">Persönliche Nachricht für UBS</p>
+        <h1>Guten Tag, Herr Aebischer</h1>
+        <p>Die Videobotschaft ist derzeit nicht verfügbar.</p>
+        <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
+      </header>`, "ubs");
+    }
+    return page(200, "Persönliche Videobotschaft für UBS | BankAcademy", `<div class="letter">
+      <header>
+        <p class="eyebrow">Persönliche Videobotschaft für UBS</p>
+        <h1>Guten Tag, Herr Aebischer</h1>
+        <p>Vielen Dank, dass Sie sich einen Moment Zeit nehmen. In diesem kurzen Video stelle ich Ihnen BankAcademy persönlich vor.</p>
+        <footer><strong>Evins Ariaratnam</strong><br>Gründer von BankAcademy</footer>
+      </header>
+      <video id="ubs-pitch-video" class="ubs-pitch-video" controls playsinline preload="metadata" poster="/ubs-video-poster.webp" aria-label="Persönliche Videobotschaft für UBS">
+        <source src="${escapeHtml(ubsVideoUrl)}" type="video/mp4">
+        Ihr Browser unterstützt die Wiedergabe dieses Videos nicht.
+      </video>
+    </div>
+    <script>
+      (() => {
+        const video = document.getElementById("ubs-pitch-video");
+        if (!(video instanceof HTMLVideoElement)) return;
+
+        const demoStart = 23.7;
+        const demoEnd = 38.6;
+        function updateLayout(time = video.currentTime) {
+          // The edited landscape source contains a centered, 9:16 presenter segment.
+          // An older portrait-only source stays portrait, even at the demo timestamps.
+          const landscapeSource = video.videoHeight > 0 && video.videoWidth / video.videoHeight > 1.4;
+          const showDemo = landscapeSource && time >= demoStart && time < demoEnd;
+          const layout = showDemo ? "landscape" : "portrait";
+          if (video.dataset.layout !== layout) video.dataset.layout = layout;
+        }
+
+        const updateFromTime = () => updateLayout();
+        for (const event of ["loadedmetadata", "loadeddata", "timeupdate", "seeking", "seeked", "pause", "ended", "emptied"]) {
+          video.addEventListener(event, updateFromTime);
+        }
+        updateFromTime();
+
+        // Use the presented frame's media time to match the edits without pausing.
+        // Older browsers fall back to animation frames while playing and timeupdate on seek.
+        if (typeof video.requestVideoFrameCallback === "function") {
+          const onFrame = (_, metadata) => {
+            updateLayout(metadata.mediaTime);
+            video.requestVideoFrameCallback(onFrame);
+          };
+          video.requestVideoFrameCallback(onFrame);
+        } else {
+          let frameId = 0;
+          const tick = () => {
+            updateFromTime();
+            frameId = video.paused || video.ended ? 0 : requestAnimationFrame(tick);
+          };
+          video.addEventListener("play", () => {
+            if (!frameId) tick();
+          });
+          const stop = () => {
+            if (frameId) cancelAnimationFrame(frameId);
+            frameId = 0;
+            updateFromTime();
+          };
+          video.addEventListener("pause", stop);
+          video.addEventListener("ended", stop);
+          if (!video.paused && !video.ended) tick();
+        }
+      })();
+    </script>`, "ubs");
   }
 
   const message = findMessage(params.token);
