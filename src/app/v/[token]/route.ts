@@ -15,6 +15,7 @@ const videoPosters: Partial<Record<string, string>> = {
 };
 const tokenPattern = /^[a-f0-9]{64}$/;
 
+const ubsReplacementUrl = "https://61vymurszvu78dbb.public.blob.vercel-storage.com/BankAcademy_UBS_Videopitch_Final.mp4?revision=7b66a44";
 const ubsTokenDigest = "0cf8e35bbe3372dd1d9dade90f4bd086b02a44aeb942b35f01eda58fa60c7b8a";
 
 function findMessage(token: string): VideoMessage | undefined {
@@ -119,7 +120,7 @@ export function GET(_request: Request, { params }: { params: { token: string } }
     Buffer.from(ubsTokenDigest, "hex"),
   )) {
     // Keep the unavailable state until an actual hosted video has been configured.
-    const configured = process.env.BANKACADEMY_UBS_VIDEO_URL || findMessage(params.token)?.videoUrl;
+    const configured = process.env.BANKACADEMY_UBS_VIDEO_URL || ubsReplacementUrl;
     let ubsVideoUrl: string | undefined;
     try {
       if (configured) {
